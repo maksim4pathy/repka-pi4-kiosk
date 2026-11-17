@@ -1,0 +1,18 @@
+# Пример /boot/extlinux/extlinux.conf для Repka Pi 4.
+#
+# Не копируйте UUID из чужой системы: узнайте свой командой
+#   blkid /dev/mmcblk2p2
+#
+# u-boot 2020.04 не проходит через симлинк-каталоги, поэтому здесь указаны
+# реальные имена файлов, а не ../vmlinuz и ../dtb.
+#
+# После правки проверьте:
+#   grep -E '^(default|label)' /boot/extlinux/extlinux.conf
+
+default repka4
+
+label repka4
+    kernel ../vmlinuz-6.6.44-repka4-alt2_3.git4bdc0a7
+    initrd ../initrd-6.6.44-repka4-alt2_3.git4bdc0a7.img
+    fdtdir ../devicetree/6.6.44-repka4-alt2_3.git4bdc0a7
+    append root=UUID=<ROOT_UUID> ro quiet console=tty0 console=ttyS0,115200n8

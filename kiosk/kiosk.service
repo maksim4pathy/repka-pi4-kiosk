@@ -1,0 +1,41 @@
+# /etc/systemd/system/kiosk.service
+#
+# Пример службы киоска для Repka Pi 4 + ALT Linux.
+# install-kiosk.sh подставляет User, HOME и XDG_RUNTIME_DIR под выбранного
+# пользователя. Служба НЕ включается в автозапуск автоматически.
+#
+# Проверьте, что пользователь состоит в группах video и audio:
+#   sudo usermod -aG video,audio student
+#
+# Если в вашей системе PAM-сессия через PAMName=login не работает,
+# уберите строку PAMName и проверьте права на /dev/tty1 и /dev/dri/*.
+
+[Unit]
+Description=Repka Pi 4 kiosk (Xorg + Chromium)
+After=systemd-user-sessions.service network-online.target
+Wants=network-online.target
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+User=student
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=HOME=/home/student
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/usr/local/bin/kiosk
+Restart=on-failure
+RestartSec=3
+
+# После остановки киоска вернуть приглашение входа на tty1.
+ExecStopPost=-/usr/bin/systemctl --no-block start getty@tty1.service
+
+[Install]
+WantedBy=multi-user.target
