@@ -21,7 +21,7 @@
 | Накопитель | eMMC 28.9 ГиБ, разделы `/dev/mmcblk2p1` (FAT) и `/dev/mmcblk2p2` (ext4) |
 | Ядро | `kernel-image-repka4` 6.6.44 (вендорное) |
 | Система | ALT Workstation 11.2 (Prometheus) |
-| Графика | HDMI 1920×1080, panfrost; Xorg + Chromium |
+| Графика | panfrost; Xorg + Chromium |
 | Сеть | Ethernet `end0`, 100 Мбит/полный дуплекс (RMII — это норма для платы) |
 
 > **Главное ограничение.** Не удаляйте и не заменяйте `kernel-image-repka4`. На штатном ядре 6.12 у этой платы не работают Ethernet и eMMC: отсутствуют `MFD_AC200`/`ac200-ephy` и совместимость `allwinner,sun50i-h6-emmc`.
