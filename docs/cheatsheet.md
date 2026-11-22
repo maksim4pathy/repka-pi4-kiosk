@@ -78,8 +78,8 @@ arecord -L     # ALSA-имена
 
 На этой плате:
 
-- card 0 — встроенный `ac200audio` (не умеет 16 кГц/моно для Vosk);
-- card 2 — USB `fifine Microphone` (запись). -текущая конфигурация
+- card 0 - встроенный `ac200audio` (не умеет 16 кГц/моно для Vosk);
+- card 2 - USB `fifine Microphone` (запись). -текущая конфигурация
 
 PipeWire/WirePlumber:
 
@@ -143,8 +143,8 @@ nmcli connection show --active
 
 Сейчас есть два default-маршрута:
 
-- `end0` — metric 100;
-- `wlan0` — metric 600.
+- `end0` - metric 100;
+- `wlan0` - metric 600.
 
 Поэтому трафик идёт через Ethernet. Если Ethernet выдернуть, останется Wi-Fi.
 
