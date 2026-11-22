@@ -7,7 +7,7 @@
 | Система | ALT Workstation 11.2, ядро `6.6.44-repka4` |
 | Экран | HDMI-1, `1920x1080` |
 | Киоск | `kiosk.service` — active, **disabled** (автозапуск выключен) |
-| Vosk | `vosk-listener.service` — active, enabled |
+| Vosk | `vosk-listener.service` - active, enabled |
 | Модель | `/usr/share/vosk-api/models/vosk-model-small-ru` |
 | Микрофон | USB fifine, `plughw:CARD=Microphone,DEV=0` |
 | Сеть | `end0` 192.168.0.20/24, `wlan0` 192.168.0.18/24 |
