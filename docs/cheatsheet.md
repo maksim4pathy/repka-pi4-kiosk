@@ -13,27 +13,7 @@
 | Сеть | `end0` 192.168.0.20/24, `wlan0` 192.168.0.18/24 |
 | Маршрут по умолчанию | через `end0`, metric 100; Wi-Fi — backup, metric 600 |
 
-## 1. SSH и общее состояние
-
-```bash
-ssh student@192.168.0.20
-hostname
-cat /etc/os-release
-uname -a
-uptime
-free -h
-df -h /
-systemctl --failed --no-pager
-```
-
-Если SSH не отвечает:
-
-```bash
-ping 192.168.0.20
-ip -br a
-```
-
-## 2. Киоск
+## 1. Киоск
 
 ```bash
 systemctl status kiosk --no-pager
@@ -69,7 +49,7 @@ journalctl -u kiosk -b -n 40 --no-pager
 sudo systemctl restart kiosk
 ```
 
-## 3. Экран и скриншот
+## 2. Экран и скриншот
 
 ```bash
 DISPLAY=:0 xrandr --current
@@ -92,7 +72,7 @@ ls -l /tmp/screen.png
 scp student@192.168.0.20:/tmp/screen.png .
 ```
 
-## 4. Звук: устройства и маршрутизация
+## 3. Звук: устройства и маршрутизация
 
 Список железа:
 
@@ -105,8 +85,7 @@ arecord -L     # ALSA-имена
 На этой плате:
 
 - card 0 — встроенный `ac200audio` (не умеет 16 кГц/моно для Vosk);
-- card 1 — HDMI `sun9i-hdmi` (только воспроизведение);
-- card 2 — USB `fifine Microphone` (запись).
+- card 2 — USB `fifine Microphone` (запись). -текущая конфигурация
 
 PipeWire/WirePlumber:
 
@@ -122,14 +101,6 @@ wpctl status
 wpctl inspect <id> | grep -E 'alsa.card_name|node.name|node.description'
 ```
 
-Переключить **вывод** на HDMI:
-
-```bash
-wpctl status                 # найти sink с alsa.card_name = sun9i-hdmi
-wpctl set-default <id>       # например, 46
-wpctl set-default <id>       # вернуть USB/встроенный
-```
-
 Громкость и mute:
 
 ```bash
@@ -137,27 +108,11 @@ wpctl set-volume <id> 0.5
 wpctl set-mute <id> 0
 ```
 
-Проверка HDMI напрямую через ALSA:
-
-```bash
-speaker-test -D plughw:CARD=sun9ihdmi,DEV=0 -c 2 -t sine -l 1
-# или записать /tmp/test.wav и проиграть:
-aplay -D plughw:CARD=sun9ihdmi,DEV=0 /tmp/test.wav
-```
-
 `wpctl` меняет маршрут PipeWire для Chromium и других приложений. **Vosk использует `arecord` напрямую через ALSA и от этого не зависит.**
 
-## 5. Микрофон и HDMI
+## 4. Микрофон 
 
-Короткий ответ: **при подключении HDMI микрофон не сменится**. HDMI — это выход видео/звука, обратного микрофонного канала там нет. Vosk продолжит брать USB-микрофон `CARD=Microphone`.
-
-Микрофон может «смениться» только если:
-
-- физически переткнуть USB-микрофон в другой порт/хаб;
-- отключить его;
-- подключить другой USB-микрофон.
-
-При этом номер карты может измениться (`card 2` → `card 3`), но имя `Microphone` обычно сохраняется. Проверка:
+Номер карты может измениться (`card 2` → `card 3`), но имя `Microphone` обычно сохраняется. Проверка:
 
 ```bash
 arecord -l
@@ -171,9 +126,7 @@ sudo nano /etc/vosk-listener.env
 sudo systemctl restart vosk-listener
 ```
 
-Если подключить USB-микрофон к USB-хабу на HDMI-мониторе, при выдёргивании HDMI он может исчезнуть вместе с хабом. Это не «переключение на HDMI-микрофон», а потеря USB-устройства.
-
-При смене телевизора/разрешения:
+При смене разрешения:
 
 ```bash
 DISPLAY=:0 xrandr --current
@@ -182,7 +135,7 @@ sudo systemctl restart kiosk
 
 `kiosk-client` читает размер только при старте, поэтому после смены HDMI-режима киоск нужно перезапустить.
 
-## 6. Сетевая маршрутизация
+## 5. Сетевая маршрутизация
 
 Текущая картина:
 
@@ -250,7 +203,7 @@ sudo nmcli connection modify "Проводное подключение 1" +ipv4
 sudo nmcli connection up "Проводное подключение 1"
 ```
 
-## 7. Vosk: служба и проверка
+## 6. Vosk: служба и проверка
 
 ```bash
 systemctl status vosk-listener --no-pager
@@ -298,15 +251,12 @@ ffmpeg -y -loglevel error -i /tmp/speech.wav -ar 16000 -ac 1 /tmp/speech16.wav
 python3 /usr/local/bin/vosk-listener.py --file /tmp/speech16.wav
 ```
 
-## 8. Каталоги и файлы
+## 7. Каталоги и файлы
 
 | Путь | Что это |
 |---|---|
 | `/home/student/repka-pi4-kiosk` | репозиторий/распакованный архив |
 | `/usr/share/kiosk/index.html` | активная страница (121 КБ) |
-| `/usr/share/kiosk/retro_switchboard_kiosk.html` | старая страница, не используется |
-| `/usr/share/kiosk/test.html` | старый тест, не используется |
-| `/home/student/index.html` | старая копия страницы, не используется |
 | `/home/student/kiosk-client.sh` | копия установленного клиента |
 | `/usr/local/bin/kiosk` | запуск Xorg |
 | `/usr/local/bin/kiosk-client` | запуск Chromium |
@@ -323,16 +273,9 @@ python3 /usr/local/bin/vosk-listener.py --file /tmp/speech16.wav
 | `/dev/dri` | графика |
 | `/run/user/1000` | XDG_RUNTIME_DIR пользователя student |
 
-Старые копии можно удалить:
-
-```bash
-sudo rm /usr/share/kiosk/retro_switchboard_kiosk.html
-rm /home/student/index.html /home/student/kiosk-client.sh
-```
-
 `/usr/share/kiosk/test.html` не трогать без необходимости — он принадлежит `student`.
 
-## 9. Обновление и установка
+## 8. Обновление и установка
 
 Киоск:
 
@@ -369,7 +312,7 @@ sudo ./scripts/install-kiosk.sh --user student
 sudo ./scripts/install-vosk.sh --user student
 ```
 
-## 10. Встанет ли модель Vosk помощнее
+## 9. Встанет ли модель Vosk помощнее
 
 Официальные данные [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models):
 
@@ -392,9 +335,8 @@ sudo ./scripts/install-vosk.sh --user student
 
 1. Оставить `small-ru` и сузить словарь через грамматику/постобработку (ФИО, группы, темы).
 2. Вынести большую модель на отдельный сервер/ПК, а киоск оставить тонким клиентом.
-3. Пробовать `ru-0.42` только без Chromium, с zram/swap и замером RAM/CPU; для продакшена не рекомендую.
 
-## 11. Быстрая диагностика
+## 10. Быстрая диагностика
 
 ```bash
 systemctl --failed --no-pager
