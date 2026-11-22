@@ -3,9 +3,9 @@
 # Установка киоска на Repka Pi 4 / ALT Linux.
 #
 # Что делает:
-#   - ставит /usr/local/bin/kiosk;
+#   - ставит /usr/local/bin/kiosk и /usr/local/bin/kiosk-client;
 #   - создаёт /etc/kiosk/url (если файла ещё нет);
-#   - ставит страницу-заглушку /usr/share/kiosk/index.html;
+#   - ставит самодостаточную страницу /usr/share/kiosk/index.html;
 #   - генерирует /etc/systemd/system/kiosk.service под выбранного пользователя;
 #   - по желанию включает автозапуск и сразу запускает службу.
 #
@@ -112,10 +112,23 @@ if ! id -nG "${KIOSK_USER}" | tr ' ' '\n' | grep -qx video; then
     echo "  sudo usermod -aG video,audio ${KIOSK_USER}" >&2
 fi
 
+for required_file in \
+    "${REPO_DIR}/kiosk/kiosk.sh" \
+    "${REPO_DIR}/kiosk/kiosk-client.sh" \
+    "${REPO_DIR}/kiosk/index.html" \
+    "${REPO_DIR}/kiosk/kiosk.service"; do
+    [[ -f "${required_file}" ]] || die "не найден ${required_file}"
+done
+
 install -d -m 0755 /etc/kiosk /usr/share/kiosk
 install -m 0755 "${REPO_DIR}/kiosk/kiosk.sh" /usr/local/bin/kiosk
+install -m 0755 "${REPO_DIR}/kiosk/kiosk-client.sh" /usr/local/bin/kiosk-client
+install -m 0644 "${REPO_DIR}/kiosk/index.html" /usr/share/kiosk/index.html
 
-if [[ ! -f /etc/kiosk/url ]]; then
+CURRENT_URL="$(head -n 1 /etc/kiosk/url 2>/dev/null || true)"
+if [[ -z "${CURRENT_URL}" || "${CURRENT_URL}" == *"retro_switchboard_kiosk.html" ]]; then
+    # Пустой файл или старая страница из предыдущей версии — переключаем
+    # на актуальную. Пользовательский http(s)-адрес не трогаем.
     printf '%s\n' "file:///usr/share/kiosk/index.html" > /etc/kiosk/url
     chmod 0644 /etc/kiosk/url
 fi
@@ -123,36 +136,6 @@ fi
 if [[ -n "${KIOSK_URL}" ]]; then
     printf '%s\n' "${KIOSK_URL}" > /etc/kiosk/url
     chmod 0644 /etc/kiosk/url
-fi
-
-if [[ ! -f /usr/share/kiosk/index.html ]]; then
-    cat > /usr/share/kiosk/index.html <<'HTML'
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Киоск</title>
-  <style>
-    html, body { height: 100%; margin: 0; }
-    body {
-      display: grid; place-items: center; text-align: center;
-      font-family: system-ui, sans-serif; color: #1d3557; background: #f4f7fb;
-    }
-    main { max-width: 40rem; padding: 2rem; }
-    h1 { font-size: clamp(2rem, 6vw, 4rem); margin: 0 0 1rem; }
-    code { background: #e8eef8; padding: .15em .4em; border-radius: .3em; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Киоск готов</h1>
-    <p>Укажите адрес страницы в <code>/etc/kiosk/url</code> и перезапустите службу.</p>
-  </main>
-</body>
-</html>
-HTML
-    chmod 0644 /usr/share/kiosk/index.html
 fi
 
 TMP_UNIT="$(mktemp)"

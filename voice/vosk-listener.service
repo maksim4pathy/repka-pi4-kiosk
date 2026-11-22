@@ -1,0 +1,27 @@
+# /etc/systemd/system/vosk-listener.service
+#
+# Локальный HTTP-сервис Vosk для киоска.
+# install-vosk.sh подставляет User и устанавливает EnvironmentFile.
+
+[Unit]
+Description=Vosk local speech recognition for kiosk
+After=network.target sound.target
+Wants=sound.target
+
+[Service]
+Type=simple
+User=student
+SupplementaryGroups=audio
+EnvironmentFile=-/etc/vosk-listener.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /usr/local/bin/vosk-listener.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

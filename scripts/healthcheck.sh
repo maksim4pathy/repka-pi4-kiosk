@@ -72,6 +72,11 @@ if command -v systemctl >/dev/null 2>&1; then
     else
         warn "служба kiosk не запущена (это нормально при ручном запуске)"
     fi
+    if systemctl is-active --quiet vosk-listener 2>/dev/null; then
+        ok "служба vosk-listener активна"
+    else
+        warn "служба vosk-listener не запущена (голосовой ввод недоступен)"
+    fi
 fi
 
 echo "  --- диск ---"

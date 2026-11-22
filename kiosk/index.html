@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ИРНИТУ — Запись на консультации (Телефонный коммутатор)</title>
+
+    <script>
+        (function () {
+            var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            document.documentElement.style.fontSize =
+                Math.max(10, Math.min(32, 16 * scale)) + 'px';
+        })();
+    </script>
+    <style>
+/* ===== base ===== */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}html{font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}body{margin:0;line-height:inherit}h1,h2,h3,h4,p{margin:0}button,input,textarea{font:inherit;color:inherit;margin:0}button{background:none;border:0;padding:0;cursor:pointer}ul,ol{list-style:none;margin:0;padding:0}svg{display:block}[hidden]{display:none}
+/* ===== custom ===== */
+:root{--font-serif:'Oranienbaum','DejaVu Serif',Georgia,'Times New Roman',serif;--font-mono:'PT Mono','DejaVu Sans Mono','Courier New',monospace;--font-sans:'Manrope','Segoe UI',system-ui,sans-serif;}html{font-size:16px}body{overflow-x:hidden}body.keyboard-open #main-viewport{padding-bottom:24rem}#main-viewport{min-height:0}.svg-sprite{position:absolute;width:0;height:0;overflow:hidden}.icon{width:1em;height:1em;display:inline-block;flex:none;vertical-align:-.125em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.quote-mark{font-family:var(--font-serif);font-size:2.2em;line-height:.6;display:inline-block;vertical-align:-.2em}
+        /* Базовые настройки киоска */
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            overflow-x: hidden;
+            background-color: #160d08;
+            background-image:
+                radial-gradient(circle at 50% 15%, rgba(255, 166, 43, 0.12) 0%, transparent 65%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 8px),
+                linear-gradient(180deg, #24150d 0%, #140b07 100%);
+            color: #f3e7d0;
+        }
+
+        /* Латунные рамки и панели */
+        .brass-panel {
+            background: linear-gradient(145deg, #2b1a10 0%, #1a0f09 100%);
+            border: 2px solid #b58532;
+            box-shadow:
+                inset 0 0 0 1px rgba(247, 226, 176, 0.2),
+                inset 0 2px 12px rgba(0, 0, 0, 0.75),
+                0 10px 25px -5px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        /* Декоративные заклепки по углам */
+        .brass-rivets::before,
+        .brass-rivets::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #f7e2b0, #8c6222);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.9);
+            pointer-events: none;
+        }
+        .brass-rivets::before {
+            top: 8px;
+            left: 8px;
+        }
+        .brass-rivets::after {
+            top: 8px;
+            right: 8px;
+        }
+
+        /* Металлическая золотая кнопка */
+        .brass-btn {
+            background: linear-gradient(180deg, #e5be6b 0%, #bd8b31 50%, #966919 100%);
+            border: 2px solid #f7e2b0;
+            color: #1f1209;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+            box-shadow:
+                0 6px 0 #593b08,
+                0 10px 20px rgba(0, 0, 0, 0.65),
+                inset 0 1px 1px rgba(255, 255, 255, 0.6);
+            transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+        }
+        .brass-btn:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #593b08,
+                0 4px 10px rgba(0, 0, 0, 0.6),
+                inset 0 1px 1px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Темная кнопка тумблера */
+        .dark-brass-btn {
+            white-space: nowrap;
+            background: linear-gradient(180deg, #382215 0%, #21130b 100%);
+            border: 1.5px solid #9c7023;
+            color: #ebd08f;
+            box-shadow: 0 4px 0 #0f0804, 0 6px 12px rgba(0,0,0,0.6);
+            transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+        }
+        .dark-brass-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0f0804;
+        }
+
+        /* Бланк состаренной бумаги (телефонограмма) */
+        .parchment-card {
+            background-color: #f3e7d0;
+            background-image:
+                radial-gradient(rgba(139, 98, 34, 0.08) 1px, transparent 0),
+                linear-gradient(180deg, rgba(255,250,240,0.7) 0%, rgba(229,211,179,0.9) 100%);
+            background-size: 16px 16px, 100% 100%;
+            color: #291b10;
+            border: 2px solid #b58532;
+            box-shadow:
+                0 12px 30px rgba(0, 0, 0, 0.75),
+                inset 0 0 24px rgba(138, 96, 36, 0.25);
+        }
+
+        /* Светящаяся лампа накаливания (янтарная) */
+        .lamp-amber {
+            background: radial-gradient(circle at 35% 35%, #fff6d6 0%, #ffbb33 45%, #d97706 85%);
+            box-shadow:
+                0 0 10px 2px rgba(255, 179, 25, 0.85),
+                0 0 22px 6px rgba(245, 158, 11, 0.45),
+                inset 0 0 4px #ffffff;
+        }
+
+        /* Занятая лампа (рубиновая) */
+        .lamp-ruby {
+            background: radial-gradient(circle at 35% 35%, #fecaca 0%, #ef4444 50%, #7f1d1d 95%);
+            box-shadow: 0 0 8px 1px rgba(239, 68, 68, 0.6);
+        }
+
+        /* Погасшая лампа */
+        .lamp-off {
+            background: radial-gradient(circle at 35% 35%, #574335 0%, #291d15 70%, #17100b 100%);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.9);
+        }
+
+        /* Гнездо коммутатора (Jack socket) */
+        .jack-socket {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #080402 38%, #78551b 42%, #e6b865 58%, #4d330b 100%);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.85), inset 0 2px 4px rgba(0,0,0,0.95);
+        }
+
+        /* Клавиша винтажной печатной машинки */
+        .typewriter-key {
+            background: radial-gradient(circle at 50% 35%, #302016 0%, #170e09 85%);
+            border: 2.5px solid #c8963e;
+            color: #f7e9cd;
+            box-shadow:
+                0 4px 0 #593b08,
+                0 6px 10px rgba(0,0,0,0.85),
+                inset 0 1px 2px rgba(255, 235, 190, 0.35);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .typewriter-key:active {
+            transform: translateY(3px);
+            background: radial-gradient(circle at 50% 35%, #4a3121 0%, #26170f 85%);
+            box-shadow:
+                0 1px 0 #593b08,
+                0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        /* Анимация переключения экранов */
+        .screen-fade {
+            animation: vintageFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes vintageFade {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Пульсация лампы коммутатора */
+        @keyframes filamentPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.82; }
+        }
+        .filament-flicker {
+            animation: filamentPulse 2.8s infinite ease-in-out;
+        }
+
+        /* Всплывающая клавиатура печатной машинки */
+        #onscreen-keyboard {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+        }
+        #onscreen-keyboard.kb-hidden {
+            transform: translateY(105%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        #onscreen-keyboard.kb-visible {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Кастомный ретро-скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a0f09;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8c6222;
+            border-radius: 9999px;
+            border: 1px solid #e6b865;
+        }
+
+/* ===== utilities ===== */
+[class~="-translate-y-1/2"]{transform: translateY(-50%);}
+[class~="absolute"]{position: absolute;}
+[class~="bg-amber-500"]{background-color: #f59e0b;}
+[class~="bg-amber-500/10"]{background-color: rgba(245,158,11,0.1);}
+[class~="bg-amber-500/20"]{background-color: rgba(245,158,11,0.2);}
+[class~="bg-amber-900/20"]{background-color: rgba(120,53,15,0.2);}
+[class~="bg-brass-300/25"]{background-color: rgba(235,208,143,0.25);}
+[class~="bg-emerald-800"]{background-color: #065f46;}
+[class~="bg-gradient-to-b"]{--tw-gradient-from: transparent;--tw-gradient-to: transparent;--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);background-image: linear-gradient(to bottom, var(--tw-gradient-stops));}
+[class~="bg-gradient-to-br"]{--tw-gradient-from: transparent;--tw-gradient-to: transparent;--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));}
+[class~="bg-gradient-to-r"]{--tw-gradient-from: transparent;--tw-gradient-to: transparent;--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);background-image: linear-gradient(to right, var(--tw-gradient-stops));}
+[class~="bg-parchment-100"]{background-color: #faf4e8;}
+[class~="bg-parchment-100/90"]{background-color: rgba(250,244,232,0.9);}
+[class~="bg-red-900/15"]{background-color: rgba(127,29,29,0.15);}
+[class~="bg-wood-900/95"]{background-color: rgba(28,17,11,0.95);}
+[class~="bg-wood-950"]{background-color: #120b07;}
+[class~="bg-wood-950/80"]{background-color: rgba(18,11,7,0.8);}
+[class~="bg-wood-950/90"]{background-color: rgba(18,11,7,0.9);}
+[class~="bg-wood-950/98"]{background-color: rgba(18,11,7,0.98);}
+[class~="block"]{display: block;}
+[class~="border"]{border-width: 1px;}
+[class~="border-2"]{border-width: 2px;}
+[class~="border-4"]{border-width: 4px;}
+[class~="border-amber-400"]{border-color: #fbbf24;}
+[class~="border-amber-400/60"]{border-color: rgba(251,191,36,0.6);}
+[class~="border-amber-500/40"]{border-color: rgba(245,158,11,0.4);}
+[class~="border-amber-500/80"]{border-color: rgba(245,158,11,0.8);}
+[class~="border-amber-900/20"]{border-color: rgba(120,53,15,0.2);}
+[class~="border-amber-900/30"]{border-color: rgba(120,53,15,0.3);}
+[class~="border-amber-900/40"]{border-color: rgba(120,53,15,0.4);}
+[class~="border-amber-900/60"]{border-color: rgba(120,53,15,0.6);}
+[class~="border-b"]{border-bottom-width: 1px;}
+[class~="border-b-2"]{border-bottom-width: 2px;}
+[class~="border-brass-200"]{border-color: #f7e2b0;}
+[class~="border-brass-400"]{border-color: #d9b15f;}
+[class~="border-brass-500"]{border-color: #c4933b;}
+[class~="border-brass-500/60"]{border-color: rgba(196,147,59,0.6);}
+[class~="border-brass-600"]{border-color: #9c7023;}
+[class~="border-brass-600/50"]{border-color: rgba(156,112,35,0.5);}
+[class~="border-brass-600/60"]{border-color: rgba(156,112,35,0.6);}
+[class~="border-brass-600/70"]{border-color: rgba(156,112,35,0.7);}
+[class~="border-brass-700/40"]{border-color: rgba(115,80,21,0.4);}
+[class~="border-brass-700/50"]{border-color: rgba(115,80,21,0.5);}
+[class~="border-brass-700/60"]{border-color: rgba(115,80,21,0.6);}
+[class~="border-dashed"]{border-style: dashed;}
+[class~="border-red-800"]{border-color: #991b1b;}
+[class~="border-red-900/50"]{border-color: rgba(127,29,29,0.5);}
+[class~="border-t"]{border-top-width: 1px;}
+[class~="border-t-4"]{border-top-width: 4px;}
+[class~="bottom-0"]{bottom: 0px;}
+[class~="bottom-0.5"]{bottom: 0.125rem;}
+[class~="col-span-1"]{grid-column: span 1 / span 1;}
+[class~="col-span-2"]{grid-column: span 2 / span 2;}
+[class~="col-span-3"]{grid-column: span 3 / span 3;}
+[class~="col-span-6"]{grid-column: span 6 / span 6;}
+[class~="content-start"]{align-content: flex-start;}
+[class~="cursor-not-allowed"]{cursor: not-allowed;}
+[class~="cursor-pointer"]{cursor: pointer;}
+[class~="fixed"]{position: fixed;}
+[class~="flex"]{display: flex;}
+[class~="flex-1"]{flex: 1 1 0%;}
+[class~="flex-col"]{flex-direction: column;}
+[class~="flex-wrap"]{flex-wrap: wrap;}
+[class~="font-bold"]{font-weight: 700;}
+[class~="font-mono"]{font-family: var(--font-mono);}
+[class~="font-normal"]{font-weight: 400;}
+[class~="font-sans"]{font-family: var(--font-sans);}
+[class~="font-serif"]{font-family: var(--font-serif);}
+[class~="from-amber-500/30"]{--tw-gradient-from: rgba(245,158,11,0.3);--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);}
+[class~="from-amber-950/60"]{--tw-gradient-from: rgba(69,26,3,0.6);--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);}
+[class~="from-brass-300"]{--tw-gradient-from: #ebd08f;--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);}
+[class~="from-brass-700"]{--tw-gradient-from: #735015;--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);}
+[class~="gap-1"]{gap: 0.25rem;}
+[class~="gap-1.5"]{gap: 0.375rem;}
+[class~="gap-2"]{gap: 0.5rem;}
+[class~="gap-2.5"]{gap: 0.625rem;}
+[class~="gap-3"]{gap: 0.75rem;}
+[class~="gap-4"]{gap: 1rem;}
+[class~="gap-5"]{gap: 1.25rem;}
+[class~="gap-6"]{gap: 1.5rem;}
+[class~="grid"]{display: grid;}
+[class~="grid-cols-1"]{grid-template-columns: repeat(1, minmax(0, 1fr));}
+[class~="grid-cols-12"]{grid-template-columns: repeat(12, minmax(0, 1fr));}
+[class~="grid-cols-2"]{grid-template-columns: repeat(2, minmax(0, 1fr));}
+[class~="h-11"]{height: 2.75rem;}
+[class~="h-14"]{height: 3.5rem;}
+[class~="h-16"]{height: 4rem;}
+[class~="h-2"]{height: 0.5rem;}
+[class~="h-2.5"]{height: 0.625rem;}
+[class~="h-3"]{height: 0.75rem;}
+[class~="h-3.5"]{height: 0.875rem;}
+[class~="h-4"]{height: 1rem;}
+[class~="h-8"]{height: 2rem;}
+[class~="h-[1px]"]{height: 1px;}
+[class~="inline-block"]{display: inline-block;}
+[class~="inline-flex"]{display: inline-flex;}
+[class~="italic"]{font-style: italic;}
+[class~="items-center"]{align-items: center;}
+[class~="items-start"]{align-items: flex-start;}
+[class~="justify-between"]{justify-content: space-between;}
+[class~="justify-center"]{justify-content: center;}
+[class~="leading-none"]{line-height: 1;}
+[class~="leading-relaxed"]{line-height: 1.625;}
+[class~="leading-snug"]{line-height: 1.375;}
+[class~="left-0"]{left: 0px;}
+[class~="left-4"]{left: 1rem;}
+[class~="line-through"]{text-decoration-line: line-through;}
+[class~="max-w-5xl"]{max-width: 64rem;}
+[class~="max-w-6xl"]{max-width: 72rem;}
+[class~="max-w-7xl"]{max-width: 80rem;}
+[class~="max-w-[4.625rem]"]{max-width: 4.625rem;}
+[class~="max-w-lg"]{max-width: 32rem;}
+[class~="max-w-xl"]{max-width: 36rem;}
+[class~="mb-1"]{margin-bottom: 0.25rem;}
+[class~="mb-1.5"]{margin-bottom: 0.375rem;}
+[class~="min-h-screen"]{min-height: 100vh;}
+[class~="min-w-0"]{min-width: 0px;}
+[class~="mr-1"]{margin-right: 0.25rem;}
+[class~="mt-0.5"]{margin-top: 0.125rem;}
+[class~="mt-1"]{margin-top: 0.25rem;}
+[class~="mx-auto"]{margin-left: auto;margin-right: auto;}
+[class~="my-auto"]{margin-top: auto;margin-bottom: auto;}
+[class~="opacity-40"]{opacity: 0.4;}
+[class~="outline-none"]{outline: 2px solid transparent;outline-offset: 2px;}
+[class~="overflow-x-auto"]{overflow-x: auto;}
+[class~="overflow-y-auto"]{overflow-y: auto;}
+[class~="p-10"]{padding: 2.5rem;}
+[class~="p-3"]{padding: 0.75rem;}
+[class~="p-3.5"]{padding: 0.875rem;}
+[class~="p-4"]{padding: 1rem;}
+[class~="p-5"]{padding: 1.25rem;}
+[class~="p-6"]{padding: 1.5rem;}
+[class~="p-8"]{padding: 2rem;}
+[class~="p-[1.5px]"]{padding: 1.5px;}
+[class~="pb-1"]{padding-bottom: 0.25rem;}
+[class~="pb-2"]{padding-bottom: 0.5rem;}
+[class~="pb-2.5"]{padding-bottom: 0.625rem;}
+[class~="pb-3"]{padding-bottom: 0.75rem;}
+[class~="pb-4"]{padding-bottom: 1rem;}
+[class~="pb-5"]{padding-bottom: 1.25rem;}
+[class~="pl-11"]{padding-left: 2.75rem;}
+[class~="placeholder-amber-900/40"]::placeholder{color: rgba(120,53,15,.4);}
+[class~="placeholder-amber-900/50"]::placeholder{color: rgba(120,53,15,.5);}
+[class~="pointer-events-none"]{pointer-events: none;}
+[class~="pr-11"]{padding-right: 2.75rem;}
+[class~="pt-1"]{padding-top: 0.25rem;}
+[class~="pt-2"]{padding-top: 0.5rem;}
+[class~="pt-3.5"]{padding-top: 0.875rem;}
+[class~="pt-4"]{padding-top: 1rem;}
+[class~="px-1"]{padding-left: 0.25rem;padding-right: 0.25rem;}
+[class~="px-2"]{padding-left: 0.5rem;padding-right: 0.5rem;}
+[class~="px-2.5"]{padding-left: 0.625rem;padding-right: 0.625rem;}
+[class~="px-3"]{padding-left: 0.75rem;padding-right: 0.75rem;}
+[class~="px-3.5"]{padding-left: 0.875rem;padding-right: 0.875rem;}
+[class~="px-4"]{padding-left: 1rem;padding-right: 1rem;}
+[class~="px-5"]{padding-left: 1.25rem;padding-right: 1.25rem;}
+[class~="px-6"]{padding-left: 1.5rem;padding-right: 1.5rem;}
+[class~="px-7"]{padding-left: 1.75rem;padding-right: 1.75rem;}
+[class~="py-0.5"]{padding-top: 0.125rem;padding-bottom: 0.125rem;}
+[class~="py-1"]{padding-top: 0.25rem;padding-bottom: 0.25rem;}
+[class~="py-1.5"]{padding-top: 0.375rem;padding-bottom: 0.375rem;}
+[class~="py-2"]{padding-top: 0.5rem;padding-bottom: 0.5rem;}
+[class~="py-2.5"]{padding-top: 0.625rem;padding-bottom: 0.625rem;}
+[class~="py-3"]{padding-top: 0.75rem;padding-bottom: 0.75rem;}
+[class~="py-3.5"]{padding-top: 0.875rem;padding-bottom: 0.875rem;}
+[class~="py-4"]{padding-top: 1rem;padding-bottom: 1rem;}
+[class~="py-5"]{padding-top: 1.25rem;padding-bottom: 1.25rem;}
+[class~="relative"]{position: relative;}
+[class~="right-0"]{right: 0px;}
+[class~="right-3"]{right: 0.75rem;}
+[class~="right-3.5"]{right: 0.875rem;}
+[class~="ring-2"]{outline: 2px solid var(--ring-color, #fcd34d);outline-offset: 0;}
+[class~="ring-4"]{outline: 4px solid var(--ring-color, #fcd34d);outline-offset: 0;}
+[class~="ring-amber-300"]{--ring-color: #fcd34d;}
+[class~="ring-amber-600/40"]{--ring-color: rgba(217,119,6,0.4);}
+[class~="rotate-[-2deg]"]{transform: rotate(-2deg);}
+[class~="rounded"]{border-radius: 0.25rem;}
+[class~="rounded-2xl"]{border-radius: 1rem;}
+[class~="rounded-3xl"]{border-radius: 1.5rem;}
+[class~="rounded-bl-none"]{border-bottom-left-radius: 0px;}
+[class~="rounded-full"]{border-radius: 9999px;}
+[class~="rounded-lg"]{border-radius: 0.5rem;}
+[class~="rounded-xl"]{border-radius: 0.75rem;}
+[class~="self-center"]{align-self: center;}
+[class~="shadow-2xl"]{box-shadow: 0 25px 50px -12px var(--tw-shadow-color, rgba(0,0,0,.25));}
+[class~="shadow-[0_-20px_50px_rgba(0,0,0,0.95)]"]{box-shadow: 0 -20px 50px rgba(0,0,0,0.95);}
+[class~="shadow-[0_0_20px_rgba(245,158,11,0.35)]"]{box-shadow: 0 0 20px rgba(245,158,11,0.35);}
+[class~="shadow-amber-500/30"]{--tw-shadow-color: rgba(245,158,11,0.3);}
+[class~="shadow-inner"]{box-shadow: inset 0 2px 4px 0 rgba(0,0,0,.05);}
+[class~="shadow-lg"]{box-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgba(0,0,0,.1)), 0 4px 6px -4px var(--tw-shadow-color, rgba(0,0,0,.1));}
+[class~="shadow-md"]{box-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgba(0,0,0,.1)), 0 2px 4px -2px var(--tw-shadow-color, rgba(0,0,0,.1));}
+[class~="shadow-xl"]{box-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgba(0,0,0,.1)), 0 8px 10px -6px var(--tw-shadow-color, rgba(0,0,0,.1));}
+[class~="shrink-0"]{flex-shrink: 0;}
+[class~="space-y-1"] > * + *{margin-top: 0.25rem;}
+[class~="space-y-1.5"] > * + *{margin-top: 0.375rem;}
+[class~="space-y-2.5"] > * + *{margin-top: 0.625rem;}
+[class~="space-y-3"] > * + *{margin-top: 0.75rem;}
+[class~="space-y-4"] > * + *{margin-top: 1rem;}
+[class~="space-y-5"] > * + *{margin-top: 1.25rem;}
+[class~="text-2xl"]{font-size: 1.5rem;line-height: 2rem;}
+[class~="text-3xl"]{font-size: 1.875rem;line-height: 2.25rem;}
+[class~="text-4xl"]{font-size: 2.25rem;line-height: 2.5rem;}
+[class~="text-[0.625rem]"]{font-size: 0.625rem;}
+[class~="text-[0.6875rem]"]{font-size: 0.6875rem;}
+[class~="text-amber-200"]{color: #fde68a;}
+[class~="text-amber-300"]{color: #fcd34d;}
+[class~="text-amber-300/90"]{color: rgba(252,211,77,0.9);}
+[class~="text-amber-400"]{color: #fbbf24;}
+[class~="text-amber-800"]{color: #92400e;}
+[class~="text-amber-900"]{color: #78350f;}
+[class~="text-amber-900/70"]{color: rgba(120,53,15,0.7);}
+[class~="text-amber-900/80"]{color: rgba(120,53,15,0.8);}
+[class~="text-amber-950"]{color: #451a03;}
+[class~="text-base"]{font-size: 1rem;line-height: 1.5rem;}
+[class~="text-brass-200"]{color: #f7e2b0;}
+[class~="text-brass-300"]{color: #ebd08f;}
+[class~="text-brass-300/80"]{color: rgba(235,208,143,0.8);}
+[class~="text-brass-400"]{color: #d9b15f;}
+[class~="text-center"]{text-align: center;}
+[class~="text-emerald-400"]{color: #34d399;}
+[class~="text-left"]{text-align: left;}
+[class~="text-lg"]{font-size: 1.125rem;line-height: 1.75rem;}
+[class~="text-parchment-100"]{color: #faf4e8;}
+[class~="text-parchment-200/80"]{color: rgba(243,231,208,0.8);}
+[class~="text-parchment-900"]{color: #291b10;}
+[class~="text-red-400/80"]{color: rgba(248,113,113,0.8);}
+[class~="text-red-800"]{color: #991b1b;}
+[class~="text-red-950"]{color: #450a0a;}
+[class~="text-right"]{text-align: right;}
+[class~="text-sm"]{font-size: 0.875rem;line-height: 1.25rem;}
+[class~="text-stone-500"]{color: #78716c;}
+[class~="text-wood-950"]{color: #120b07;}
+[class~="text-xl"]{font-size: 1.25rem;line-height: 1.75rem;}
+[class~="text-xs"]{font-size: 0.75rem;line-height: 1rem;}
+[class~="to-brass-600"]{--tw-gradient-to: #9c7023;}
+[class~="to-brass-700"]{--tw-gradient-to: #735015;}
+[class~="to-wood-900"]{--tw-gradient-to: #1c110b;}
+[class~="top-1/2"]{top: 50%;}
+[class~="tracking-[0.2em]"]{letter-spacing: 0.2em;}
+[class~="tracking-wide"]{letter-spacing: 0.025em;}
+[class~="tracking-wider"]{letter-spacing: 0.05em;}
+[class~="tracking-widest"]{letter-spacing: 0.1em;}
+[class~="truncate"]{overflow: hidden;text-overflow: ellipsis;white-space: nowrap;}
+[class~="uppercase"]{text-transform: uppercase;}
+[class~="via-brass-400"]{--tw-gradient-stops: var(--tw-gradient-from), #d9b15f, var(--tw-gradient-to);}
+[class~="w-11"]{width: 2.75rem;}
+[class~="w-14"]{width: 3.5rem;}
+[class~="w-16"]{width: 4rem;}
+[class~="w-2"]{width: 0.5rem;}
+[class~="w-2.5"]{width: 0.625rem;}
+[class~="w-3"]{width: 0.75rem;}
+[class~="w-3.5"]{width: 0.875rem;}
+[class~="w-4"]{width: 1rem;}
+[class~="w-8"]{width: 2rem;}
+[class~="w-full"]{width: 100%;}
+[class~="z-30"]{z-index: 30;}
+[class~="z-50"]{z-index: 50;}
+[class~="transition"]{transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform;transition-duration: .15s;transition-timing-function: cubic-bezier(.4,0,.2,1);}
+[class~="transition-all"]{transition-property: all;transition-duration: .15s;transition-timing-function: cubic-bezier(.4,0,.2,1);}
+[class~="transition-transform"]{transition-property: transform;transition-duration: .15s;transition-timing-function: cubic-bezier(.4,0,.2,1);}
+[class~="hidden"]{display: none;}
+[class~="active:scale-95"]:active{transform: scale(0.95);}[class~="focus:border-amber-800"]:focus{border-color: #92400e;}.group:hover [class~="group-hover:rotate-12"]{transform: rotate(12deg);}.group:hover [class~="group-hover:text-amber-300"]{color: #fcd34d;}.group:hover [class~="group-hover:underline"]{text-decoration-line: underline;}[class~="hover:bg-amber-900/30"]:hover{background-color: rgba(120,53,15,0.3);}[class~="hover:border-amber-400"]:hover{border-color: #fbbf24;}[class~="hover:border-amber-400/80"]:hover{border-color: rgba(251,191,36,0.8);}[class~="selection:bg-amber-500"]::selection{background-color: #f59e0b;}[class~="selection:text-stone-950"]::selection{color: #0c0a09;}
+@media(min-width:640px){[class~="sm:flex"]{display: flex;}[class~="sm:grid-cols-3"]{grid-template-columns: repeat(3, minmax(0, 1fr));}[class~="sm:p-5"]{padding: 1.25rem;}[class~="sm:p-6"]{padding: 1.5rem;}[class~="sm:p-8"]{padding: 2rem;}[class~="sm:px-10"]{padding-left: 2.5rem;padding-right: 2.5rem;}[class~="sm:text-3xl"]{font-size: 1.875rem;line-height: 2.25rem;}[class~="sm:text-4xl"]{font-size: 2.25rem;line-height: 2.5rem;}[class~="sm:text-5xl"]{font-size: 3rem;line-height: 1;}[class~="sm:text-base"]{font-size: 1rem;line-height: 1.5rem;}[class~="sm:text-lg"]{font-size: 1.125rem;line-height: 1.75rem;}[class~="sm:text-sm"]{font-size: 0.875rem;line-height: 1.25rem;}[class~="sm:text-xl"]{font-size: 1.25rem;line-height: 1.75rem;}[class~="sm:text-xs"]{font-size: 0.75rem;line-height: 1rem;}[class~="sm:w-auto"]{width: auto;}}
+@media(min-width:768px){[class~="md:flex-row"]{flex-direction: row;}[class~="md:grid-cols-2"]{grid-template-columns: repeat(2, minmax(0, 1fr));}[class~="md:items-center"]{align-items: center;}[class~="md:w-96"]{width: 24rem;}}
+@media(min-width:1024px){[class~="lg:col-span-5"]{grid-column: span 5 / span 5;}[class~="lg:col-span-6"]{grid-column: span 6 / span 6;}[class~="lg:col-span-7"]{grid-column: span 7 / span 7;}[class~="lg:flex-row"]{flex-direction: row;}[class~="lg:grid-cols-12"]{grid-template-columns: repeat(12, minmax(0, 1fr));}[class~="lg:items-center"]{align-items: center;}}
+        /* Голосовой ввод */
+        .voice-field-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            padding: .25rem .55rem;
+            border: 1px solid rgba(115, 80, 21, .5);
+            border-radius: .45rem;
+            background: rgba(255, 255, 255, .35);
+            color: #5b3a12;
+            font-family: var(--font-mono);
+            font-size: .625rem;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background-color .12s ease, border-color .12s ease;
+        }
+        .voice-field-btn:hover { background: rgba(255, 255, 255, .65); border-color: #9c7023; }
+        .voice-field-btn:active { transform: translateY(1px); }
+        .voice-field-btn .icon { width: 1.1em; height: 1.1em; }
+        [class~="hover:border-amber-300"]:hover { border-color: #fcd34d; }
+        [class~="text-amber-200/70"] { color: rgba(253, 230, 138, .7); }
+
+        #voice-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            background: rgba(10, 6, 3, .82);
+        }
+        #voice-overlay.hidden { display: none; }
+        .voice-card {
+            width: min(34rem, 100%);
+            padding: 2rem;
+            text-align: center;
+            border-radius: 1.25rem;
+            border: 2px solid #c4933b;
+            background: linear-gradient(145deg, #2b1a10, #1a0f09);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(247, 226, 176, .16);
+            color: #f3e7d0;
+        }
+        .voice-icon {
+            display: grid;
+            place-items: center;
+            width: 4rem;
+            height: 4rem;
+            margin: 0 auto 1rem;
+            border-radius: 9999px;
+            background: #f59e0b;
+            color: #120b07;
+            box-shadow: 0 0 30px rgba(245, 158, 11, .4);
+        }
+        .voice-status {
+            margin-top: 1rem;
+            font-family: var(--font-mono);
+            font-size: .8rem;
+            color: #fcd34d;
+        }
+        .voice-status.is-error { color: #fca5a5; }
+        .voice-result {
+            min-height: 2.3rem;
+            margin-top: .75rem;
+            padding: .55rem .75rem;
+            border: 1px dashed rgba(247, 226, 176, .35);
+            border-radius: .6rem;
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: #faf4e8;
+        }
+        .voice-result:empty { visibility: hidden; }
+        .voice-actions { display: flex; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between font-sans selection:bg-amber-500 selection:text-stone-950">
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0V8ZM12 17v4"/></symbol>
+        <symbol id="i-plugs" viewBox="0 0 24 24"><path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4"/></symbol>
+        <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="i-tap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2 1a12 12 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2Z"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M21 6H9L3 12l6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/><path d="m12 9 4 4M16 9l-4 4"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+        <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M10 14h.01M14 14h.01M18 14h.01"/></symbol>
+        <symbol id="i-warning" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6Z"/><path d="M12 8v5M12 17h.01"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></symbol>
+    </svg>
+
+
+    <!-- ==========================================
+         ВЕРХНЯЯ ЛАТУННАЯ ПАНЕЛЬ (БЕЗ ИКОНКИ УНИВЕРСИТЕТА, ТОЛЬКО ТЕКСТ И ЧАСЫ)
+         ========================================== -->
+    <header class="bg-wood-900/95 border-b-2 border-brass-500 px-6 sm:px-10 py-4 shadow-2xl flex items-center justify-between z-30 relative">
+        <!-- Декоративная золотая линия снизу -->
+        <div class="absolute bottom-0.5 left-0 right-0 h-[1px] bg-brass-300/25 pointer-events-none"></div>
+
+        <div>
+            <h1 class="font-serif text-2xl sm:text-4xl tracking-wide text-brass-200">
+                ИРНИТУ — Запись на консультации
+            </h1>
+            <div class="flex items-center gap-2.5 mt-0.5">
+                <span class="w-2.5 h-2.5 rounded-full lamp-amber filament-flicker inline-block"></span>
+                <p class="font-mono text-xs sm:text-sm uppercase tracking-widest text-brass-400">
+                    Корпус «В» • Автоматический телефонный коммутатор
+                </p>
+            </div>
+        </div>
+
+        <!-- Механические латунные часы и дата -->
+        <div class="brass-panel px-4 py-2 rounded-xl flex items-center gap-4 border border-brass-400">
+            <div class="text-right">
+                <div id="header-clock" class="font-mono text-2xl sm:text-3xl font-bold text-amber-300 tracking-wider leading-none">
+                    12:00
+                </div>
+                <div id="header-date" class="font-mono text-[0.6875rem] sm:text-xs uppercase tracking-wider text-brass-300/80 mt-1">
+                    Воскресенье, 15 ноября
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- ==========================================
+         ОСНОВНОЙ ЭКРАН КОММУТАТОРА
+         ========================================== -->
+    <main id="main-viewport" class="flex-1 flex flex-col relative overflow-y-auto">
+
+        <!-- ==========================================
+             ЭКРАН 1: СТАРТОВЫЙ ЭКРАН В СТИЛЕ ИЛЛЮСТРАЦИИ
+             ========================================== -->
+        <section id="screen-start" onclick="navigateTo('screen-teachers')" class="cursor-pointer flex-1 flex flex-col justify-between p-4 sm:p-8 max-w-6xl w-full self-center screen-fade">
+
+            <!-- Центральная композиция: Ретро-коммутатор и диалоговое облачко с картинки -->
+            <div class="my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center py-4">
+
+                <!-- Левая часть: Облачко реплики студента и главный призыв -->
+                <div class="lg:col-span-7 space-y-4 text-left">
+
+                    <!-- Облачко с цитатой с картинки преподавателя -->
+                    <div class="inline-block relative parchment-card px-5 py-3 rounded-3xl rounded-bl-none max-w-xl shadow-xl border-2 border-brass-500">
+                        <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-amber-900/70 mb-1">
+                            <span class="quote-mark text-amber-800" aria-hidden="true">«</span>
+                            <span>Входящий запрос абонента • Корпус «В»</span>
+                        </div>
+                        <p class="font-serif text-lg sm:text-xl text-parchment-900 leading-snug italic">
+                            «Соедините меня с преподавателем, мне экзамен пересдать...»
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-brass-500/60 text-brass-300 font-mono text-xs uppercase tracking-widest">
+                            <span class="w-2 h-2 rounded-full lamp-amber"></span>
+                            <span>Дежурная барышня-коммутатор на линии</span>
+                        </div>
+
+                        <h2 class="font-serif text-3xl sm:text-5xl text-brass-200 leading-none tracking-wide">
+                            Станция прямой связи <br>
+                            <span class="text-amber-400">с преподавателями</span>
+                        </h2>
+
+                        <p class="text-base sm:text-lg text-parchment-200/80 max-w-xl font-normal leading-relaxed">
+                            Выберите линию нужного преподавателя на коммутационной панели, подключите штекер свободного времени и заполните бланк телефонограммы.
+                        </p>
+                    </div>
+
+                    <!-- Главная латунная кнопка запуска -->
+                    <div class="pt-2">
+                        <button type="button" onclick="event.stopPropagation(); navigateTo('screen-teachers')" class="brass-btn w-full sm:w-auto px-7 py-4 rounded-2xl font-serif text-lg sm:text-xl tracking-wide flex items-center justify-center gap-5 group">
+                            <svg class="icon text-3xl sm:text-4xl text-wood-950 group-hover:rotate-12 transition-transform" aria-hidden="true" focusable="false"><use href="#i-plug"></use></svg>
+                            <span>СОЕДИНИТЬ С ПРЕПОДАВАТЕЛЕМ</span>
+                            <svg class="icon text-2xl" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Правая часть: Декоративная латунная панель телефонного коммутатора с лампами и проводами -->
+                <div class="lg:col-span-5">
+                    <div class="brass-panel brass-rivets rounded-3xl p-6 space-y-5 border-2 border-brass-400 shadow-2xl">
+                        <!-- Табличка наверху коммутатора -->
+                        <div class="bg-gradient-to-r from-brass-700 via-brass-400 to-brass-700 p-[1.5px] rounded-xl">
+                            <div class="bg-wood-950 rounded-xl px-4 py-2 text-center">
+                                <span class="font-mono text-xs uppercase tracking-[0.2em] text-brass-200">
+                                    КОММУТАТОРНАЯ ПАНЕЛЬ • ИРНИТУ
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Ряды лампочек накаливания и гнезд штекеров (имитация шкафа с картинки) -->
+                        <div class="bg-wood-950/90 rounded-2xl p-4 border border-brass-600/60 space-y-4">
+
+                            <!-- Линия 104 -->
+                            <div class="flex items-center justify-between border-b border-brass-700/40 pb-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full lamp-amber"></span>
+                                    <div>
+                                        <div class="font-mono text-xs text-brass-400">ЛИНИЯ №104 • ИИТиАД</div>
+                                        <div class="font-serif text-lg text-parchment-100">Аношко А. Ф.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-[0.6875rem] uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Свободно</span>
+                                    <div class="jack-socket"></div>
+                                </div>
+                            </div>
+
+                            <!-- Линия 208 -->
+                            <div class="flex items-center justify-between border-b border-brass-700/40 pb-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full lamp-amber"></span>
+                                    <div>
+                                        <div class="font-mono text-xs text-brass-400">ЛИНИЯ №208 • ИИТиАД</div>
+                                        <div class="font-serif text-lg text-parchment-100">Бучнев О. С.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-[0.6875rem] uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Свободно</span>
+                                    <div class="jack-socket"></div>
+                                </div>
+                            </div>
+
+                            <!-- Линия 312 -->
+                            <div class="flex items-center justify-between border-b border-brass-700/40 pb-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full lamp-amber"></span>
+                                    <div>
+                                        <div class="font-mono text-xs text-brass-400">ЛИНИЯ №312 • ИАМиТ</div>
+                                        <div class="font-serif text-lg text-parchment-100">Власов В. Г.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-[0.6875rem] uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Свободно</span>
+                                    <div class="jack-socket"></div>
+                                </div>
+                            </div>
+
+                            <!-- Линия 415 -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full lamp-amber"></span>
+                                    <div>
+                                        <div class="font-mono text-xs text-brass-400">ЛИНИЯ №415 • ИИТиАД</div>
+                                        <div class="font-serif text-lg text-parchment-100">Дмитриева Л. Ю.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-[0.6875rem] uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Свободно</span>
+                                    <div class="jack-socket"></div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Нижняя декоративная подпись шкафа -->
+                        <div class="flex items-center justify-between text-xs font-mono text-brass-400 px-1">
+                            <span>ВСЕ ЛИНИИ ИСПРАВНЫ</span>
+                            <span class="text-amber-400">НАЖМИТЕ ДЛЯ КОММУТАЦИИ →</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Две обязательные нижние плашки: касание экрана + голосовая запись через трубку -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full pt-4">
+
+                <!-- Плашка 1: Коснитесь экрана -->
+                <div class="brass-panel rounded-2xl p-5 flex items-center gap-4 border border-brass-500 hover:border-amber-400 transition">
+                    <div class="w-14 h-14 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 flex items-center justify-center shrink-0 shadow-inner">
+                        <svg class="icon text-3xl" aria-hidden="true" focusable="false"><use href="#i-tap"></use></svg>
+                    </div>
+                    <div>
+                        <div class="font-serif text-lg sm:text-xl text-brass-200 tracking-wide">
+                            Коснитесь экрана в любом месте
+                        </div>
+                        <div class="font-mono text-xs text-brass-400 mt-0.5">
+                            Переход к абонентской книге преподавателей
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Плашка 2: Телефонная трубка (голосом) -->
+                <div role="button" tabindex="0"
+                     aria-label="Голосовой ввод"
+                     onclick="event.stopPropagation(); startVoiceAssistant()"
+                     onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); startVoiceAssistant(); }"
+                     class="brass-panel rounded-2xl p-5 flex items-center gap-4 border-2 border-amber-500/80 bg-gradient-to-r from-amber-950/60 to-wood-900 cursor-pointer hover:border-amber-300">
+                    <div class="w-14 h-14 rounded-xl bg-amber-500 text-wood-950 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30">
+                        <svg class="icon text-3xl" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>
+                    </div>
+                    <div>
+                        <div class="font-serif text-lg sm:text-xl text-amber-300 tracking-wide leading-snug">
+                            Или поднимите телефонную трубку, чтобы голосом записаться на консультацию
+                        </div>
+                        <div class="font-mono text-xs text-amber-200/70 mt-1">Нажмите и говорите</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             ЭКРАН 2: ВЫБОР ПРЕПОДАВАТЕЛЯ (АБОНЕНТСКАЯ ПАНЕЛЬ)
+             ========================================== -->
+        <section id="screen-teachers" class="hidden flex-1 flex flex-col p-5 sm:p-8 max-w-7xl w-full self-center screen-fade">
+
+            <!-- Шапка экрана: Назад + Поиск по фамилии -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-brass-600/50">
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="navigateTo('screen-start')" class="dark-brass-btn px-5 py-3.5 rounded-xl font-mono text-sm sm:text-base font-bold flex items-center gap-2">
+                        <svg class="icon text-xl text-amber-400" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>
+                        <span>В НАЧАЛО</span>
+                    </button>
+                    <div>
+                        <div class="font-mono text-xs uppercase tracking-widest text-amber-400">Шаг 1 из 3 • Абонентский справочник</div>
+                        <h2 class="font-serif text-3xl sm:text-4xl text-brass-200 tracking-wide">Выберите преподавателя для соединения</h2>
+                    </div>
+                </div>
+
+                <!-- Поле поиска (открывает всплывающую печатную машинку) -->
+                <div class="relative w-full md:w-96">
+                    <svg class="icon absolute left-4 top-1/2 -translate-y-1/2 text-amber-900 text-xl pointer-events-none" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+                    <input
+                        type="text"
+                        id="search-teacher-input"
+                        readonly
+                        onclick="openKeyboard('search-teacher-input', 'Поиск абонента по фамилии')"
+                        placeholder="Поиск по фамилии..."
+                        class="kb-input cursor-pointer w-full pl-11 pr-11 py-3.5 parchment-card rounded-xl font-mono text-base font-bold text-parchment-900 placeholder-amber-900/50 outline-none"
+                    >
+                    <button type="button" id="clear-search-btn" onclick="clearSearchInput(event)" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-amber-900/20 hover:bg-amber-900/30 text-amber-950 flex items-center justify-center">
+                        <svg class="icon " aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Фильтры: Институт (Все, ИИТиАД, ИАМиТ) и Первая буква фамилии (Все, А, Б, В, Д) -->
+            <div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+                <!-- Тумблеры институтов -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <span class="font-mono text-xs uppercase tracking-wider text-brass-400 mr-1 shrink-0">Отделение:</span>
+                    <button type="button" onclick="setInstitute('ALL')" data-inst="ALL" class="inst-filter-btn brass-btn px-5 py-2.5 rounded-xl font-mono text-sm font-bold">
+                        Все институты
+                    </button>
+                    <button type="button" onclick="setInstitute('ИИТиАД')" data-inst="ИИТиАД" class="inst-filter-btn dark-brass-btn px-5 py-2.5 rounded-xl font-mono text-sm font-bold">
+                        ИИТиАД
+                    </button>
+                    <button type="button" onclick="setInstitute('ИАМиТ')" data-inst="ИАМиТ" class="inst-filter-btn dark-brass-btn px-5 py-2.5 rounded-xl font-mono text-sm font-bold">
+                        ИАМиТ
+                    </button>
+                </div>
+
+                <!-- Алфавитные клавиши -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <span class="font-mono text-xs uppercase tracking-wider text-brass-400 mr-1 shrink-0">Литера:</span>
+                    <button type="button" onclick="setLetter('ALL')" data-letter="ALL" class="letter-filter-btn brass-btn px-4 py-2.5 rounded-xl font-mono text-sm font-bold">
+                        ВСЕ
+                    </button>
+                    <button type="button" onclick="setLetter('А')" data-letter="А" class="letter-filter-btn dark-brass-btn w-11 h-11 rounded-xl font-serif text-xl font-bold flex items-center justify-center">
+                        А
+                    </button>
+                    <button type="button" onclick="setLetter('Б')" data-letter="Б" class="letter-filter-btn dark-brass-btn w-11 h-11 rounded-xl font-serif text-xl font-bold flex items-center justify-center">
+                        Б
+                    </button>
+                    <button type="button" onclick="setLetter('В')" data-letter="В" class="letter-filter-btn dark-brass-btn w-11 h-11 rounded-xl font-serif text-xl font-bold flex items-center justify-center">
+                        В
+                    </button>
+                    <button type="button" onclick="setLetter('Д')" data-letter="Д" class="letter-filter-btn dark-brass-btn w-11 h-11 rounded-xl font-serif text-xl font-bold flex items-center justify-center">
+                        Д
+                    </button>
+                </div>
+            </div>
+
+            <!-- Сетка карточек преподавателей (в виде латунных абонентских ячеек коммутатора) -->
+            <div id="teachers-list" class="grid grid-cols-1 md:grid-cols-2 gap-5 py-2 flex-1 content-start">
+                <!-- Заполняется через JS -->
+            </div>
+
+            <!-- Заглушка, если фильтр ничего не нашел -->
+            <div id="teachers-empty" class="hidden my-auto brass-panel rounded-3xl p-10 text-center space-y-4 max-w-lg mx-auto">
+                <div class="font-serif text-3xl text-brass-200">Абонент не найден на линии</div>
+                <p class="font-mono text-xs text-brass-400">Попробуйте сбросить фильтры института или литеры</p>
+                <button type="button" onclick="resetFilters()" class="brass-btn px-6 py-3 rounded-xl font-mono text-sm font-bold">
+                    ПОКАЗАТЬ ВСЕХ ПРЕПОДАВАТЕЛЕЙ
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             ЭКРАН 3: КОММУТАЦИЯ ВРЕМЕНИ И БЛАНК ТЕЛЕФОНОГРАММЫ
+             ========================================== -->
+        <section id="screen-booking" class="hidden flex-1 flex flex-col p-5 sm:p-8 max-w-7xl w-full self-center screen-fade">
+
+            <!-- Навигация назад -->
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-brass-600/50">
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="navigateTo('screen-teachers')" class="dark-brass-btn px-5 py-3.5 rounded-xl font-mono text-sm sm:text-base font-bold flex items-center gap-2">
+                        <svg class="icon text-xl text-amber-400" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>
+                        <span>К СПИСКУ ЛИНИЙ</span>
+                    </button>
+                    <div>
+                        <div class="font-mono text-xs uppercase tracking-widest text-amber-400">Шаг 2 и 3 • Установка соединения и телефонограмма</div>
+                        <h2 class="font-serif text-3xl sm:text-4xl text-brass-200 tracking-wide">Запись на консультацию</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 py-5 flex-1">
+
+                <!-- Левая колонка: Панель гнезд времени (Коммутатор слотов) -->
+                <div class="lg:col-span-6 space-y-5 flex flex-col">
+
+                    <!-- Карточка выбранного абонента (преподавателя) -->
+                    <div class="brass-panel brass-rivets p-5 rounded-2xl flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brass-300 to-brass-600 text-wood-950 font-serif text-3xl font-bold flex items-center justify-center shrink-0 border-2 border-brass-200 shadow-lg">
+                                <span id="booking-teacher-initials">АА</span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span id="booking-teacher-line" class="font-mono text-xs uppercase px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">ЛИНИЯ №104</span>
+                                    <span id="booking-teacher-inst" class="font-mono text-xs text-brass-300">ИИТиАД</span>
+                                    <span id="booking-teacher-role" class="font-mono text-xs text-brass-400">• доцент</span>
+                                </div>
+                                <h3 id="booking-teacher-name" class="font-serif text-lg sm:text-xl text-brass-200 truncate">
+                                    Аношко Алексей Федорович
+                                </h3>
+                                <p id="booking-teacher-room" class="font-mono text-xs sm:text-sm text-amber-300/90 mt-0.5">
+                                    Корпус «В», аудитория В-208
+                                </p>
+                            </div>
+                        </div>
+                        <div class="hidden sm:flex flex-col items-center gap-1 shrink-0">
+                            <span class="w-4 h-4 rounded-full lamp-amber"></span>
+                            <span class="font-mono text-[0.625rem] text-brass-400 uppercase">ЛИНИЯ АКТИВНА</span>
+                        </div>
+                    </div>
+
+                    <!-- Коммутационная панель выбора дня и часа -->
+                    <div class="brass-panel brass-rivets p-6 rounded-2xl space-y-5 flex-1 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between border-b border-brass-700/50 pb-3">
+                                <h4 class="font-serif text-2xl text-brass-200 flex items-center gap-2.5">
+                                    <svg class="icon text-amber-400" aria-hidden="true" focusable="false"><use href="#i-plugs"></use></svg>
+                                    <span>1. Вставьте штекер в свободный час</span>
+                                </h4>
+                                <div class="flex items-center gap-3 font-mono text-[0.6875rem] text-brass-300">
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full lamp-amber filament-flicker inline-block"></span>Свободно</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full lamp-ruby inline-block"></span>Занято</span>
+                                </div>
+                            </div>
+
+                            <!-- Переключатели дней -->
+                            <div id="day-tabs" class="flex flex-wrap gap-2">
+                                <!-- Заполняется через JS -->
+                            </div>
+
+                            <!-- Сетка штекеров времени -->
+                            <div id="time-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                                <!-- Заполняется через JS -->
+                            </div>
+                        </div>
+
+                        <!-- Статус коммутации -->
+                        <div id="connection-status-bar" class="bg-wood-950/90 border border-brass-600/60 rounded-xl px-4 py-3 flex items-center justify-between font-mono text-xs">
+                            <span class="text-brass-400">СТАТУС КОММУТАЦИИ:</span>
+                            <span id="connection-status-text" class="text-amber-400 font-bold">ОЖИДАНИЕ ВЫБОРА ВРЕМЕНИ...</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Правая колонка: Бумажный бланк «ТЕЛЕФОНОГРАММА» с 3 текстовыми полями -->
+                <div class="lg:col-span-6 flex flex-col">
+                    <div class="parchment-card rounded-2xl p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4 relative">
+
+                        <!-- Штамп и шапка телефонограммы -->
+                        <div class="space-y-4">
+                            <div class="flex items-start justify-between border-b-2 border-amber-900/30 pb-3">
+                                <div>
+                                    <div class="font-mono text-[0.6875rem] uppercase tracking-widest text-amber-900/70">
+                                        ИРКУТСКИЙ ПОЛИТЕХ • КОРПУС «В»
+                                    </div>
+                                    <h4 class="font-serif text-3xl text-parchment-900 tracking-wide">
+                                        2. Бланк телефонограммы
+                                    </h4>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" class="voice-field-btn" onclick="startVoiceAssistant()"
+                                            aria-label="Заполнить бланк голосом" title="Заполнить бланк голосом">
+                                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>
+                                        <span>Голосом</span>
+                                    </button>
+                                    <div class="border-2 border-amber-900/60 px-2.5 py-1 rounded text-right font-mono text-[0.625rem] uppercase text-amber-950 font-bold tracking-wider rotate-[-2deg]">
+                                        ФОРМА № 04-В<br>СРОЧНО В ЛИНИЮ
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Поле 1: ФИО студента (Текстовый ввод) -->
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="input-student-fio" class="font-mono text-xs font-bold uppercase tracking-wider text-amber-950">
+                                        От кого (ФИО студента) *
+                                    </label>
+                                    <button type="button" class="voice-field-btn"
+                                            onclick="voiceFillField('input-student-fio', 'Назовите фамилию, имя и отчество')"
+                                            aria-label="Заполнить ФИО голосом" title="Заполнить голосом">
+                                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>
+                                        <span>Голос</span>
+                                    </button>
+                                </div>
+                                <div class="relative">
+                                    <input
+                                        type="text"
+                                        id="input-student-fio"
+                                        readonly
+                                        onclick="openKeyboard('input-student-fio', 'От кого: ФИО студента')"
+                                        placeholder="Нажмите для набора ФИО..."
+                                        class="kb-input cursor-pointer w-full px-4 py-3 pr-11 rounded-xl bg-parchment-100 border-2 border-amber-900/40 focus:border-amber-800 font-mono text-base sm:text-lg font-bold text-parchment-900 placeholder-amber-900/40 outline-none shadow-inner transition"
+                                    >
+                                    <svg class="icon absolute right-3.5 top-1/2 -translate-y-1/2 text-amber-900/70 text-2xl pointer-events-none" aria-hidden="true" focusable="false"><use href="#i-keyboard"></use></svg>
+                                </div>
+                            </div>
+
+                            <!-- Поле 2: Учебная группа (Текстовый ввод, пример ЭВМб-24-1) -->
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="input-student-group" class="font-mono text-xs font-bold uppercase tracking-wider text-amber-950">
+                                        Шифр учебной группы *
+                                    </label>
+                                    <button type="button" class="voice-field-btn"
+                                            onclick="voiceFillField('input-student-group', 'Назовите номер группы')"
+                                            aria-label="Заполнить группу голосом" title="Заполнить голосом">
+                                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>
+                                        <span>Голос</span>
+                                    </button>
+                                </div>
+                                <div class="relative">
+                                    <input
+                                        type="text"
+                                        id="input-student-group"
+                                        readonly
+                                        onclick="openKeyboard('input-student-group', 'Шифр группы (например: ЭВМб-24-1)')"
+                                        placeholder="Например: ЭВМб-24-1"
+                                        class="kb-input cursor-pointer w-full px-4 py-3 pr-11 rounded-xl bg-parchment-100 border-2 border-amber-900/40 focus:border-amber-800 font-mono text-base sm:text-lg font-bold text-parchment-900 placeholder-amber-900/40 outline-none shadow-inner transition"
+                                    >
+                                    <svg class="icon absolute right-3.5 top-1/2 -translate-y-1/2 text-amber-900/70 text-2xl pointer-events-none" aria-hidden="true" focusable="false"><use href="#i-keyboard"></use></svg>
+                                </div>
+                            </div>
+
+                            <!-- Поле 3: Тема вопроса (Текстовый ввод!) -->
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="input-student-topic" class="font-mono text-xs font-bold uppercase tracking-wider text-amber-950">
+                                        Тема вопроса (текст телефонограммы) *
+                                    </label>
+                                    <button type="button" class="voice-field-btn"
+                                            onclick="voiceFillField('input-student-topic', 'Назовите тему вопроса')"
+                                            aria-label="Заполнить тему голосом" title="Заполнить голосом">
+                                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>
+                                        <span>Голос</span>
+                                    </button>
+                                </div>
+                                <div class="relative">
+                                    <input
+                                        type="text"
+                                        id="input-student-topic"
+                                        readonly
+                                        onclick="openKeyboard('input-student-topic', 'Тема вопроса')"
+                                        placeholder="Например: Пересдача экзамена / Защита ЛР"
+                                        class="kb-input cursor-pointer w-full px-4 py-3 pr-11 rounded-xl bg-parchment-100 border-2 border-amber-900/40 focus:border-amber-800 font-mono text-base sm:text-lg font-bold text-parchment-900 placeholder-amber-900/40 outline-none shadow-inner transition"
+                                    >
+                                    <svg class="icon absolute right-3.5 top-1/2 -translate-y-1/2 text-amber-900/70 text-2xl pointer-events-none" aria-hidden="true" focusable="false"><use href="#i-keyboard"></use></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Сообщение об ошибке, если не заполнено -->
+                        <div id="form-error-box" class="hidden p-3.5 rounded-xl bg-red-900/15 border-2 border-red-800 text-red-950 font-mono text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                            <svg class="icon text-xl text-red-800 shrink-0" aria-hidden="true" focusable="false"><use href="#i-warning"></use></svg>
+                            <span id="form-error-message">Укажите время на коммутаторе и заполните все поля бланка</span>
+                        </div>
+
+                        <!-- Кнопка подтверждения (Латунный телеграфный ключ) -->
+                        <button type="button" onclick="confirmBooking()" class="brass-btn w-full py-3.5 px-6 rounded-xl font-serif text-lg sm:text-xl tracking-wide flex items-center justify-center gap-3">
+                            <svg class="icon text-2xl" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>
+                            <span>ПЕРЕДАТЬ ТЕЛЕФОНОГРАММУ (ЗАПИСАТЬСЯ)</span>
+                        </button>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             ЭКРАН 4: УСПЕШНОЕ СОЕДИНЕНИЕ (ТЕЛЕГРАФНЫЙ ТАЛОН)
+             ========================================== -->
+        <section id="screen-success" class="hidden flex-1 flex items-center justify-center p-6 screen-fade">
+            <div class="parchment-card rounded-3xl max-w-xl w-full p-8 text-center space-y-4 relative border-4 border-brass-500">
+
+                <!-- Верхний штамп -->
+                <div class="flex items-center justify-between border-b-2 border-dashed border-amber-900/40 pb-4">
+                    <span class="font-mono text-xs uppercase tracking-widest text-amber-900 font-bold">
+                        ТЕЛЕФОННАЯ СТАНЦИЯ ИРНИТУ • КОРПУС «В»
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded bg-emerald-800 text-parchment-100 font-mono text-xs font-bold uppercase">
+                        ЛИНИЯ СОЕДИНЕНА
+                    </span>
+                </div>
+
+                <div class="w-16 h-16 rounded-full bg-emerald-800 text-amber-200 flex items-center justify-center mx-auto text-4xl shadow-md border-2 border-brass-400">
+                    <svg class="icon " aria-hidden="true" focusable="false"><use href="#i-plug"></use></svg>
+                </div>
+
+                <div class="space-y-1">
+                    <h2 class="font-serif text-4xl text-parchment-900">Вы успешно записаны!</h2>
+                    <p class="font-mono text-xs sm:text-sm text-amber-900/80">
+                        Соединение зафиксировано в журнале консультаций
+                    </p>
+                </div>
+
+                <!-- Детали записи как на телеграфной ленте -->
+                <div class="bg-parchment-100/90 rounded-2xl p-5 border-2 border-amber-900/30 text-left space-y-2.5 font-mono text-sm">
+                    <div class="flex justify-between items-start gap-4 border-b border-amber-900/20 pb-2">
+                        <span class="text-amber-900/70 uppercase text-xs shrink-0">Преподаватель:</span>
+                        <span id="summary-teacher" class="font-bold text-parchment-900 text-right">Аношко Алексей Федорович</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-4 border-b border-amber-900/20 pb-2">
+                        <span class="text-amber-900/70 uppercase text-xs shrink-0">Место встречи:</span>
+                        <span id="summary-room" class="font-bold text-parchment-900 text-right">Корпус «В», ауд. В-208</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-4 border-b border-amber-900/20 pb-2">
+                        <span class="text-amber-900/70 uppercase text-xs shrink-0">День и час:</span>
+                        <span id="summary-datetime" class="font-bold text-amber-800 text-base text-right">Сегодня, 14:30</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-4 border-b border-amber-900/20 pb-2">
+                        <span class="text-amber-900/70 uppercase text-xs shrink-0">Студент:</span>
+                        <span id="summary-student" class="font-bold text-parchment-900 text-right">Иванов Иван Иванович</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-4 border-b border-amber-900/20 pb-2">
+                        <span class="text-amber-900/70 uppercase text-xs shrink-0">Группа:</span>
+                        <span id="summary-group" class="font-bold text-parchment-900 text-right">ЭВМб-24-1</span>
+                    </div>
+                    <div class="flex justify-between items-start gap-4">
+                        <span class="text-amber-900/70 uppercase text-xs shrink-0">Тема вопроса:</span>
+                        <span id="summary-topic" class="font-bold text-parchment-900 text-right">Пересдача экзамена</span>
+                    </div>
+                </div>
+
+                <!-- Кнопка возврата и авто-таймер -->
+                <div class="pt-1">
+                    <button type="button" onclick="resetTerminal()" class="brass-btn w-full py-3.5 px-6 rounded-xl font-serif text-2xl tracking-wide">
+                        ЗАВЕРШИТЬ СЕАНС (<span id="auto-return-seconds">10</span> СЕК)
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- ==========================================
+         ВСПЛЫВАЮЩАЯ СЕНСОРНАЯ КЛАВИАТУРА (В СТИЛЕ ПЕЧАТНОЙ МАШИНКИ UNDERWOOD)
+         ========================================== -->
+    <!-- ==========================================
+         ГОЛОСОВОЙ ВВОД (Vosk, локальный сервис 127.0.0.1:2700)
+         ========================================== -->
+    <div id="voice-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="voice-title">
+        <div class="voice-card">
+            <div class="voice-icon">
+                <svg class="icon text-4xl" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>
+            </div>
+            <h2 id="voice-title" class="font-serif text-3xl text-brass-200">Голосовой ввод</h2>
+            <p id="voice-prompt" class="font-mono text-sm text-brass-300 mt-2">Говорите...</p>
+            <div id="voice-status" class="voice-status" aria-live="polite">Слушаю микрофон…</div>
+            <div id="voice-result" class="voice-result" aria-live="polite"></div>
+            <div class="voice-actions">
+                <button id="voice-retry" type="button" class="brass-btn px-5 py-2.5 rounded-xl font-mono text-sm font-bold hidden" onclick="retryVoice()">Повторить</button>
+                <button id="voice-cancel" type="button" class="dark-brass-btn px-5 py-2.5 rounded-xl font-mono text-sm font-bold" onclick="cancelVoice()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="onscreen-keyboard" class="kb-hidden fixed bottom-0 left-0 right-0 z-50 bg-wood-950/98 border-t-4 border-brass-500 p-3 sm:p-5 shadow-[0_-20px_50px_rgba(0,0,0,0.95)]">
+        <div class="max-w-5xl mx-auto space-y-2.5">
+
+            <!-- Верхняя планка: бумажная лента предпросмотра + быстрые латунные плашки + кнопка Готово -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-brass-700/60">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <span id="kb-title" class="font-mono text-xs font-bold uppercase tracking-wider text-amber-400 shrink-0">
+                        Печать:
+                    </span>
+                    <div id="kb-preview" class="px-4 py-1.5 rounded-lg parchment-card font-mono font-bold text-base truncate flex-1 border border-brass-500">
+                        —
+                    </div>
+                </div>
+
+                <!-- Быстрые пресеты для поля «Учебная группа» -->
+                <div id="kb-group-chips" class="hidden items-center gap-1.5">
+                    <button type="button" onclick="setFieldValue('ЭВМб-24-1')" class="brass-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold">
+                        ЭВМб-24-1
+                    </button>
+                    <button type="button" onclick="setFieldValue('ЭВМб-')" class="dark-brass-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold">
+                        ЭВМб-
+                    </button>
+                    <button type="button" onclick="setFieldValue('ИСТб-')" class="dark-brass-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold">
+                        ИСТб-
+                    </button>
+                    <button type="button" onclick="setFieldValue('АСУб-')" class="dark-brass-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold">
+                        АСУб-
+                    </button>
+                </div>
+
+                <!-- Быстрые пресеты для поля «Тема вопроса» (при желании можно нажать или набрать свой текст) -->
+                <div id="kb-topic-chips" class="hidden items-center gap-1.5 flex-wrap">
+                    <button type="button" onclick="setFieldValue('Пересдача экзамена')" class="brass-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold">
+                        Пересдача экзамена
+                    </button>
+                    <button type="button" onclick="setFieldValue('Защита лабораторной работы')" class="dark-brass-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold">
+                        Защита ЛР
+                    </button>
+                    <button type="button" onclick="setFieldValue('Консультация по курсовой')" class="dark-brass-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold">
+                        Курсовая
+                    </button>
+                </div>
+
+                <button type="button" onclick="closeKeyboard()" class="brass-btn px-5 py-2 rounded-xl font-serif text-xl tracking-wide flex items-center gap-2 shrink-0">
+                    <svg class="icon " aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>
+                    <span>ГОТОВО</span>
+                </button>
+            </div>
+
+            <!-- Цифровой ряд печатной машинки -->
+            <div class="grid grid-cols-12 gap-1.5">
+                <button type="button" onclick="pressChar('1')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">1</button>
+                <button type="button" onclick="pressChar('2')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">2</button>
+                <button type="button" onclick="pressChar('3')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">3</button>
+                <button type="button" onclick="pressChar('4')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">4</button>
+                <button type="button" onclick="pressChar('5')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">5</button>
+                <button type="button" onclick="pressChar('6')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">6</button>
+                <button type="button" onclick="pressChar('7')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">7</button>
+                <button type="button" onclick="pressChar('8')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">8</button>
+                <button type="button" onclick="pressChar('9')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">9</button>
+                <button type="button" onclick="pressChar('0')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-base">0</button>
+                <button type="button" onclick="pressChar('-')" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-lg text-amber-300">-</button>
+                <button type="button" onclick="pressBackspace()" class="typewriter-key py-2.5 rounded-full font-mono font-bold text-amber-400 flex items-center justify-center">
+                    <svg class="icon text-xl" aria-hidden="true" focusable="false"><use href="#i-backspace"></use></svg>
+                </button>
+            </div>
+
+            <!-- Буквенные ряды ЙЦУКЕН -->
+            <div id="kb-russian-rows" class="space-y-1.5">
+                <!-- Заполняется через JS -->
+            </div>
+
+            <!-- Нижний ряд: Сброс, №, Пробельная планка, Скрыть -->
+            <div class="grid grid-cols-12 gap-2 pt-1">
+                <button type="button" onclick="clearCurrentField()" class="col-span-2 dark-brass-btn py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold">
+                    ОЧИСТИТЬ
+                </button>
+                <button type="button" onclick="pressChar('№')" class="col-span-1 typewriter-key py-2.5 rounded-full font-mono font-bold text-sm">
+                    №
+                </button>
+                <button type="button" onclick="pressChar(' ')" class="col-span-6 typewriter-key py-2.5 rounded-2xl font-mono font-bold text-sm tracking-widest uppercase">
+                    — ПРОБЕЛ —
+                </button>
+                <button type="button" onclick="closeKeyboard()" class="col-span-3 dark-brass-btn py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+                    <svg class="icon " aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+                    <span>СКРЫТЬ</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         ЛОГИКА РАБОТЫ РЕТРО-КОММУТАТОРА
+         ========================================== -->
+    <script>
+        // Список 4 преподавателей ИРНИТУ (ИИТиАД и ИАМиТ, Корпус «В»)
+        const teachers = [
+            {
+                id: 1,
+                lineNumber: "№104",
+                name: "Аношко Алексей Федорович",
+                initials: "АА",
+                institute: "ИИТиАД",
+                role: "доцент",
+                room: "В-208",
+                schedule: [
+                    {
+                        dayLabel: "Сегодня",
+                        slots: [
+                            { id: "a1", time: "14:00", booked: true },
+                            { id: "a2", time: "14:30", booked: false },
+                            { id: "a3", time: "15:00", booked: false },
+                            { id: "a4", time: "15:30", booked: false }
+                        ]
+                    },
+                    {
+                        dayLabel: "Завтра",
+                        slots: [
+                            { id: "a5", time: "11:30", booked: false },
+                            { id: "a6", time: "12:00", booked: true },
+                            { id: "a7", time: "12:30", booked: false }
+                        ]
+                    },
+                    {
+                        dayLabel: "Пятница",
+                        slots: [
+                            { id: "a8", time: "16:00", booked: false },
+                            { id: "a9", time: "16:30", booked: false }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                lineNumber: "№208",
+                name: "Бучнев Олег Сергеевич",
+                initials: "БО",
+                institute: "ИИТиАД",
+                role: "ст. преподаватель",
+                room: "В-312",
+                schedule: [
+                    {
+                        dayLabel: "Сегодня",
+                        slots: [
+                            { id: "b1", time: "13:30", booked: false },
+                            { id: "b2", time: "14:00", booked: false },
+                            { id: "b3", time: "14:30", booked: true }
+                        ]
+                    },
+                    {
+                        dayLabel: "Четверг",
+                        slots: [
+                            { id: "b4", time: "10:00", booked: false },
+                            { id: "b5", time: "10:30", booked: false },
+                            { id: "b6", time: "11:00", booked: false }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                lineNumber: "№312",
+                name: "Власов Валерий Георгиевич",
+                initials: "ВВ",
+                institute: "ИАМиТ",
+                role: "профессор",
+                room: "В-105",
+                schedule: [
+                    {
+                        dayLabel: "Сегодня",
+                        slots: [
+                            { id: "v1", time: "15:30", booked: true },
+                            { id: "v2", time: "16:00", booked: false },
+                            { id: "v3", time: "16:30", booked: false }
+                        ]
+                    },
+                    {
+                        dayLabel: "Пятница",
+                        slots: [
+                            { id: "v4", time: "13:00", booked: false },
+                            { id: "v5", time: "13:30", booked: false },
+                            { id: "v6", time: "14:00", booked: false }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                lineNumber: "№415",
+                name: "Дмитриева Лариса Юрьевна",
+                initials: "ДЛ",
+                institute: "ИИТиАД",
+                role: "доцент",
+                room: "В-214",
+                schedule: [
+                    {
+                        dayLabel: "Завтра",
+                        slots: [
+                            { id: "d1", time: "12:00", booked: false },
+                            { id: "d2", time: "12:30", booked: false },
+                            { id: "d3", time: "13:00", booked: true }
+                        ]
+                    },
+                    {
+                        dayLabel: "Четверг",
+                        slots: [
+                            { id: "d4", time: "14:00", booked: false },
+                            { id: "d5", time: "14:30", booked: false },
+                            { id: "d6", time: "15:00", booked: false }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Состояние терминала
+        let filterInst = 'ALL';
+        let filterLetter = 'ALL';
+        let activeTeacher = teachers[0];
+        let activeDayIndex = 0;
+        let selectedSlotId = null;
+        let activeFieldId = null;
+        let returnTimer = null;
+        let teacherRenderRaf = 0;
+
+        function scheduleTeacherRender() {
+            cancelAnimationFrame(teacherRenderRaf);
+            teacherRenderRaf = requestAnimationFrame(renderTeacherCards);
+        }
+
+        window.onload = function() {
+            fitViewport();
+            updateHeaderClock();
+            setInterval(updateHeaderClock, 1000);
+            buildKeyboardLayout();
+            renderTeacherCards();
+
+            // Закрытие клавиатуры при клике вне поля ввода и вне самой клавиатуры
+            document.addEventListener('mousedown', function(e) {
+                const kb = document.getElementById('onscreen-keyboard');
+                const clickedInput = e.target.closest('.kb-input');
+                const clickedKb = e.target.closest('#onscreen-keyboard');
+                if (!clickedInput && !clickedKb && kb.classList.contains('kb-visible')) {
+                    closeKeyboard();
+                }
+            });
+        };
+
+        // Часы в шапке
+        let lastDateKey = '';
+
+        function updateHeaderClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('header-clock').textContent = `${hh}:${mm}`;
+
+            const dateKey = now.toDateString();
+            if (dateKey !== lastDateKey) {
+                lastDateKey = dateKey;
+                const dateStr = now.toLocaleDateString('ru-RU', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long'
+                });
+                document.getElementById('header-date').textContent =
+                    dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+            }
+        }
+
+        let fitRaf = 0;
+
+        function fitViewport() {
+            const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const pixels = Math.max(10, Math.min(32, 16 * scale));
+            document.documentElement.style.fontSize = pixels + 'px';
+            document.documentElement.dataset.viewport = window.innerWidth >= 1600 ? 'wide' : 'compact';
+        }
+
+        window.addEventListener('resize', function () {
+            cancelAnimationFrame(fitRaf);
+            fitRaf = requestAnimationFrame(fitViewport);
+        });
+
+        // Переключение экранов
+        function navigateTo(screenId) {
+            closeKeyboard();
+            clearInterval(returnTimer);
+
+            const allScreens = ['screen-start', 'screen-teachers', 'screen-booking', 'screen-success'];
+            allScreens.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            if (screenId === 'screen-teachers') {
+                renderTeacherCards();
+            }
+        }
+
+        function countFreeSlots(teacher) {
+            let total = 0;
+            teacher.schedule.forEach(day => {
+                day.slots.forEach(s => {
+                    if (!s.booked) total++;
+                });
+            });
+            return total;
+        }
+
+        function getNextFreeSlotLabel(teacher) {
+            for (const day of teacher.schedule) {
+                for (const s of day.slots) {
+                    if (!s.booked) {
+                        return `${day.dayLabel}, ${s.time}`;
+                    }
+                }
+            }
+            return "Все линии заняты";
+        }
+
+        // Отрисовка абонентских карточек преподавателей
+        function renderTeacherCards() {
+            const query = document.getElementById('search-teacher-input').value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            clearBtn.classList.toggle('hidden', query.length === 0);
+
+            const filtered = teachers.filter(t => {
+                const matchInst = filterInst === 'ALL' || t.institute === filterInst;
+                const matchLetter = filterLetter === 'ALL' || t.name.toUpperCase().startsWith(filterLetter);
+                const matchSearch = t.name.toLowerCase().includes(query);
+                return matchInst && matchLetter && matchSearch;
+            });
+
+            const listEl = document.getElementById('teachers-list');
+            const emptyEl = document.getElementById('teachers-empty');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                listEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            listEl.classList.remove('hidden');
+            emptyEl.classList.add('hidden');
+
+            listEl.innerHTML = filtered.map(t => {
+                const freeCount = countFreeSlots(t);
+                const nextSlot = getNextFreeSlotLabel(t);
+
+                return `
+                    <div onclick="openTeacherBooking(${t.id})" class="brass-panel brass-rivets cursor-pointer rounded-2xl p-6 hover:border-amber-400 transition-all flex flex-col justify-between gap-5 group">
+                        <div class="flex items-start gap-4">
+                            <!-- Медальон с инициалами -->
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brass-300 to-brass-600 text-wood-950 font-serif text-3xl font-bold flex items-center justify-center shrink-0 border-2 border-brass-200 shadow-lg">
+                                ${t.initials}
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                            ЛИНИЯ ${t.lineNumber}
+                                        </span>
+                                        <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-wood-950 text-brass-300 border border-brass-600">
+                                            ${t.institute}
+                                        </span>
+                                    </div>
+
+                                    <!-- Лампочка индикации свободных окон -->
+                                    <div class="flex items-center gap-2 font-mono text-xs text-amber-300">
+                                        <span class="w-3 h-3 rounded-full lamp-amber"></span>
+                                        <span>Окон: ${freeCount}</span>
+                                    </div>
+                                </div>
+
+                                <h3 class="font-serif text-lg sm:text-xl text-brass-200 leading-snug group-hover:text-amber-300 transition">
+                                    ${t.name}
+                                </h3>
+                                <p class="font-mono text-xs sm:text-sm text-brass-400 mt-1">
+                                    Корпус «В», ауд. ${t.room} • ${t.role}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Нижняя панель с гнездом штекера -->
+                        <div class="pt-3.5 border-t border-brass-700/50 flex items-center justify-between">
+                            <div class="font-mono text-xs text-brass-300">
+                                Ближайший сеанс: <strong class="text-amber-300">${nextSlot}</strong>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="font-mono text-xs font-bold uppercase tracking-wider text-amber-400 group-hover:underline">
+                                    СОЕДИНИТЬ
+                                </span>
+                                <div class="jack-socket"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setInstitute(inst) {
+            filterInst = inst;
+            document.querySelectorAll('.inst-filter-btn').forEach(btn => {
+                if (btn.dataset.inst === inst) {
+                    btn.className = "inst-filter-btn brass-btn px-5 py-2.5 rounded-xl font-mono text-sm font-bold";
+                } else {
+                    btn.className = "inst-filter-btn dark-brass-btn px-5 py-2.5 rounded-xl font-mono text-sm font-bold";
+                }
+            });
+            renderTeacherCards();
+        }
+
+        function setLetter(letter) {
+            filterLetter = letter;
+            document.querySelectorAll('.letter-filter-btn').forEach(btn => {
+                const isAll = btn.dataset.letter === 'ALL';
+                if (btn.dataset.letter === letter) {
+                    btn.className = `letter-filter-btn brass-btn ${isAll ? 'px-4 py-2.5 font-mono text-sm' : 'w-11 h-11 font-serif text-xl'} rounded-xl font-bold flex items-center justify-center`;
+                } else {
+                    btn.className = `letter-filter-btn dark-brass-btn ${isAll ? 'px-4 py-2.5 font-mono text-sm' : 'w-11 h-11 font-serif text-xl'} rounded-xl font-bold flex items-center justify-center`;
+                }
+            });
+            renderTeacherCards();
+        }
+
+        function clearSearchInput(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('search-teacher-input').value = '';
+            refreshKeyboardPreview();
+            renderTeacherCards();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-teacher-input').value = '';
+            setInstitute('ALL');
+            setLetter('ALL');
+        }
+
+        // Открытие экрана коммутации для выбранного преподавателя
+        function openTeacherBooking(teacherId) {
+            closeKeyboard();
+            activeTeacher = teachers.find(t => t.id === teacherId) || teachers[0];
+            activeDayIndex = 0;
+            selectedSlotId = null;
+
+            document.getElementById('booking-teacher-initials').textContent = activeTeacher.initials;
+            document.getElementById('booking-teacher-line').textContent = `ЛИНИЯ ${activeTeacher.lineNumber}`;
+            document.getElementById('booking-teacher-inst').textContent = activeTeacher.institute;
+            document.getElementById('booking-teacher-role').textContent = `• ${activeTeacher.role}`;
+            document.getElementById('booking-teacher-name').textContent = activeTeacher.name;
+            document.getElementById('booking-teacher-room').textContent = `Корпус «В», аудитория ${activeTeacher.room}`;
+
+            document.getElementById('form-error-box').classList.add('hidden');
+            updateConnectionStatusText();
+
+            renderDayTabs();
+            renderTimeSlots();
+            navigateTo('screen-booking');
+        }
+
+        // Табы дней недели
+        function renderDayTabs() {
+            const container = document.getElementById('day-tabs');
+            container.innerHTML = activeTeacher.schedule.map((dayObj, idx) => {
+                const isSelected = idx === activeDayIndex;
+                const btnStyle = isSelected ? "brass-btn" : "dark-brass-btn";
+
+                return `
+                    <button type="button" onclick="selectDayTab(${idx})" class="${btnStyle} px-5 py-2.5 rounded-xl font-mono text-sm font-bold">
+                        ${dayObj.dayLabel}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectDayTab(index) {
+            activeDayIndex = index;
+            selectedSlotId = null;
+            updateConnectionStatusText();
+            renderDayTabs();
+            renderTimeSlots();
+        }
+
+        // Сетка гнезд времени с лампами накаливания
+        function renderTimeSlots() {
+            const container = document.getElementById('time-slots-grid');
+            const currentDay = activeTeacher.schedule[activeDayIndex];
+
+            container.innerHTML = currentDay.slots.map(slot => {
+                if (slot.booked) {
+                    return `
+                        <div class="p-4 rounded-xl bg-wood-950/90 border border-red-900/50 text-stone-500 flex flex-col justify-between gap-2 cursor-not-allowed">
+                            <div class="flex items-center justify-between">
+                                <span class="w-3 h-3 rounded-full lamp-ruby"></span>
+                                <span class="font-mono text-[0.625rem] uppercase text-red-400/80">ЗАНЯТО</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-lg font-bold line-through">${slot.time}</span>
+                                <div class="jack-socket opacity-40"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const isSelected = selectedSlotId === slot.id;
+                const cardClasses = isSelected
+                    ? "bg-gradient-to-b from-amber-500/30 to-wood-900 border-2 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.35)]"
+                    : "bg-wood-950/80 border border-brass-600/70 hover:border-amber-400/80";
+
+                return `
+                    <button type="button" onclick="selectSlot('${slot.id}')" class="p-4 rounded-xl ${cardClasses} text-left flex flex-col justify-between gap-2 transition active:scale-95">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-3.5 h-3.5 rounded-full ${isSelected ? 'lamp-amber' : 'lamp-off'}"></span>
+                            <span class="font-mono text-[0.625rem] uppercase ${isSelected ? 'text-amber-300 font-bold' : 'text-brass-400'}">
+                                ${isSelected ? 'ШТЕКЕР ВКЛЮЧЕН' : 'СВОБОДНО'}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between w-full mt-1">
+                            <span class="font-mono text-xl font-bold ${isSelected ? 'text-amber-200' : 'text-parchment-100'}">${slot.time}</span>
+                            <div class="jack-socket ${isSelected ? 'ring-2 ring-amber-300' : ''}"></div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSlot(slotId) {
+            selectedSlotId = slotId;
+            document.getElementById('form-error-box').classList.add('hidden');
+            updateConnectionStatusText();
+            renderTimeSlots();
+        }
+
+        function updateConnectionStatusText() {
+            const statusEl = document.getElementById('connection-status-text');
+            if (!selectedSlotId) {
+                statusEl.textContent = "ОЖИДАНИЕ ВЫБОРА ВРЕМЕНИ...";
+                statusEl.className = "text-amber-400 font-bold";
+                return;
+            }
+            const currentDay = activeTeacher.schedule[activeDayIndex];
+            const slotObj = currentDay.slots.find(s => s.id === selectedSlotId);
+            if (slotObj) {
+                statusEl.textContent = `ШТЕКЕР УСТАНОВЛЕН: ${currentDay.dayLabel.toUpperCase()}, ${slotObj.time}`;
+                statusEl.className = "text-emerald-400 font-bold";
+            }
+        }
+
+        // ==========================================
+        // ВСПЛЫВАЮЩАЯ КЛАВИАТУРА ПЕЧАТНОЙ МАШИНКИ
+        // ==========================================
+        function buildKeyboardLayout() {
+            const rows = [
+                ['Й', 'Ц', 'У', 'К', 'Е', 'Н', 'Г', 'Ш', 'Щ', 'З', 'Х', 'Ъ'],
+                ['Ф', 'Ы', 'В', 'А', 'П', 'Р', 'О', 'Л', 'Д', 'Ж', 'Э'],
+                ['Я', 'Ч', 'С', 'М', 'И', 'Т', 'Ь', 'Б', 'Ю']
+            ];
+            const container = document.getElementById('kb-russian-rows');
+            container.innerHTML = rows.map(row => `
+                <div class="flex justify-center gap-1.5">
+                    ${row.map(letter => `
+                        <button type="button" onclick="pressChar('${letter}')" class="typewriter-key flex-1 max-w-[4.625rem] py-2.5 rounded-full font-mono font-bold text-sm sm:text-base">
+                            ${letter}
+                        </button>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        function openKeyboard(fieldId, titleText) {
+            activeFieldId = fieldId;
+            document.getElementById('form-error-box').classList.add('hidden');
+            document.getElementById('kb-title').textContent = titleText || 'Печать:';
+
+            // Выделение активного поля
+            document.querySelectorAll('.kb-input').forEach(el => {
+                el.classList.remove('ring-4', 'ring-amber-600/40');
+            });
+            const activeEl = document.getElementById(fieldId);
+            if (activeEl) {
+                activeEl.classList.add('ring-4', 'ring-amber-600/40');
+            }
+
+            // Показываем подсказки для группы (ЭВМб-24-1) или для темы вопроса
+            const groupChips = document.getElementById('kb-group-chips');
+            const topicChips = document.getElementById('kb-topic-chips');
+
+            groupChips.classList.add('hidden');
+            groupChips.classList.remove('flex');
+            topicChips.classList.add('hidden');
+            topicChips.classList.remove('flex');
+
+            if (fieldId === 'input-student-group') {
+                groupChips.classList.remove('hidden');
+                groupChips.classList.add('flex');
+            } else if (fieldId === 'input-student-topic') {
+                topicChips.classList.remove('hidden');
+                topicChips.classList.add('flex');
+            }
+
+            refreshKeyboardPreview();
+
+            const kb = document.getElementById('onscreen-keyboard');
+            kb.classList.remove('kb-hidden');
+            kb.classList.add('kb-visible');
+
+            document.body.classList.add('keyboard-open');
+
+            setTimeout(() => {
+                if (activeEl) {
+                    activeEl.scrollIntoView({ block: 'center' });
+                }
+            }, 100);
+        }
+
+        function closeKeyboard() {
+            const kb = document.getElementById('onscreen-keyboard');
+            kb.classList.remove('kb-visible');
+            kb.classList.add('kb-hidden');
+            document.body.classList.remove('keyboard-open');
+
+            document.querySelectorAll('.kb-input').forEach(el => {
+                el.classList.remove('ring-4', 'ring-amber-600/40');
+            });
+            activeFieldId = null;
+        }
+
+        function refreshKeyboardPreview() {
+            if (!activeFieldId) return;
+            const input = document.getElementById(activeFieldId);
+            const preview = document.getElementById('kb-preview');
+            preview.textContent = input.value || input.placeholder || '—';
+        }
+
+        function pressChar(char) {
+            if (!activeFieldId) return;
+            const input = document.getElementById(activeFieldId);
+            const currentVal = input.value;
+            let nextChar = char;
+
+            if (activeFieldId === 'input-student-fio' || activeFieldId === 'search-teacher-input') {
+                const isWordStart = currentVal.length === 0 || currentVal.endsWith(' ') || currentVal.endsWith('-');
+                nextChar = isWordStart ? char.toUpperCase() : char.toLowerCase();
+            } else if (activeFieldId === 'input-student-topic') {
+                nextChar = currentVal.length === 0 ? char.toUpperCase() : char.toLowerCase();
+            } else if (activeFieldId === 'input-student-group') {
+                if (char === 'Б' && currentVal.length >= 2) {
+                    nextChar = 'б';
+                }
+            }
+
+            input.value += nextChar;
+            onFieldChanged();
+        }
+
+        function setFieldValue(text) {
+            if (!activeFieldId) return;
+            const input = document.getElementById(activeFieldId);
+            input.value = text;
+            onFieldChanged();
+        }
+
+        function pressBackspace() {
+            if (!activeFieldId) return;
+            const input = document.getElementById(activeFieldId);
+            input.value = input.value.slice(0, -1);
+            onFieldChanged();
+        }
+
+        function clearCurrentField() {
+            if (!activeFieldId) return;
+            const input = document.getElementById(activeFieldId);
+            input.value = '';
+            onFieldChanged();
+        }
+
+        function onFieldChanged() {
+            refreshKeyboardPreview();
+            if (activeFieldId === 'search-teacher-input') {
+                scheduleTeacherRender();
+            }
+        }
+
+        // ==========================================
+        // ГОЛОСОВОЙ ВВОД (Vosk, локальный сервис)
+        // ==========================================
+        const VOICE_API = 'http://127.0.0.1:2700';
+        const VOICE_SECONDS = 4;
+        let voiceState = null;
+
+        function voiceElements() {
+            return {
+                overlay: document.getElementById('voice-overlay'),
+                title: document.getElementById('voice-title'),
+                prompt: document.getElementById('voice-prompt'),
+                status: document.getElementById('voice-status'),
+                result: document.getElementById('voice-result'),
+                retry: document.getElementById('voice-retry'),
+                cancel: document.getElementById('voice-cancel')
+            };
+        }
+
+        function resetVoiceOverlay() {
+            const el = voiceElements();
+            el.overlay.classList.add('hidden');
+            el.status.classList.remove('is-error');
+            el.status.textContent = 'Слушаю микрофон…';
+            el.result.textContent = '';
+            el.retry.classList.add('hidden');
+            el.cancel.textContent = 'Отмена';
+            el.title.textContent = 'Голосовой ввод';
+        }
+
+        function showVoiceNotice(title, message) {
+            closeKeyboard();
+            voiceState = null;
+            const el = voiceElements();
+            el.title.textContent = title;
+            el.prompt.textContent = message;
+            el.status.textContent = 'Голосовой ввод';
+            el.status.classList.remove('is-error');
+            el.result.textContent = '';
+            el.retry.classList.add('hidden');
+            el.cancel.textContent = 'Понятно';
+            el.overlay.classList.remove('hidden');
+        }
+
+        function voiceRecord(prompt) {
+            closeKeyboard();
+            return new Promise((resolve) => {
+                voiceState = { resolve, requestId: 0 };
+                const el = voiceElements();
+                el.title.textContent = 'Голосовой ввод';
+                el.prompt.textContent = prompt;
+                el.status.textContent = 'Слушаю микрофон…';
+                el.status.classList.remove('is-error');
+                el.result.textContent = '';
+                el.retry.classList.add('hidden');
+                el.cancel.textContent = 'Отмена';
+                el.overlay.classList.remove('hidden');
+                window.setTimeout(requestVoice, 350);
+            });
+        }
+
+        async function requestVoice() {
+            const state = voiceState;
+            if (!state) return;
+            const requestId = ++state.requestId;
+            const el = voiceElements();
+            el.status.textContent = 'Слушаю микрофон…';
+            el.status.classList.remove('is-error');
+            el.retry.classList.add('hidden');
+            el.result.textContent = '';
+
+            const controller = new AbortController();
+            const timer = window.setTimeout(() => controller.abort(), 15000);
+            try {
+                const response = await fetch(
+                    `${VOICE_API}/listen?seconds=${VOICE_SECONDS}`,
+                    { method: 'POST', signal: controller.signal, cache: 'no-store' }
+                );
+                let data = {};
+                try { data = await response.json(); } catch (error) { /* не JSON */ }
+                if (!response.ok) {
+                    throw new Error(data.detail || `Сервис распознавания вернул ${response.status}`);
+                }
+                if (voiceState !== state || state.requestId !== requestId) return;
+
+                const text = String(data.text || '').replace(/\s+/g, ' ').trim();
+                if (!text) {
+                    throw new Error('Не расслышал. Повторите ближе к микрофону.');
+                }
+                el.result.textContent = text;
+                el.status.textContent = 'Распознано';
+                window.setTimeout(() => {
+                    if (voiceState === state && state.requestId === requestId) {
+                        finishVoice(text);
+                    }
+                }, 500);
+            } catch (error) {
+                if (voiceState !== state || state.requestId !== requestId) return;
+                el.status.textContent = error.name === 'AbortError'
+                    ? 'Сервис не ответил. Проверьте, запущен ли vosk-listener.'
+                    : (error.message || 'Ошибка распознавания');
+                el.status.classList.add('is-error');
+                el.retry.classList.remove('hidden');
+            } finally {
+                window.clearTimeout(timer);
+            }
+        }
+
+        function finishVoice(text) {
+            const state = voiceState;
+            resetVoiceOverlay();
+            voiceState = null;
+            if (state) state.resolve(text);
+        }
+
+        function cancelVoice() {
+            const state = voiceState;
+            resetVoiceOverlay();
+            voiceState = null;
+            if (state) state.resolve(null);
+        }
+
+        function retryVoice() {
+            if (voiceState) requestVoice();
+        }
+
+        function formatVoiceText(fieldId, text) {
+            const clean = String(text || '').replace(/\s+/g, ' ').trim();
+            if (fieldId === 'input-student-fio') {
+                return clean.replace(/(^|[\s-])([а-яёa-z])/gi, (match, prefix, letter) => prefix + letter.toUpperCase());
+            }
+            if (fieldId === 'input-student-topic') {
+                return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : clean;
+            }
+            if (fieldId === 'input-student-group') {
+                return clean.replace(/\s+/g, '').toUpperCase();
+            }
+            return clean;
+        }
+
+        async function voiceFillField(fieldId, prompt) {
+            if (voiceState) return;
+            const text = await voiceRecord(prompt);
+            if (!text) return;
+            const input = document.getElementById(fieldId);
+            if (!input) return;
+            input.value = formatVoiceText(fieldId, text);
+            onFieldChanged();
+            if (fieldId === 'search-teacher-input') renderTeacherCards();
+        }
+
+        async function voiceWizard() {
+            const steps = [
+                ['input-student-fio', 'Назовите фамилию, имя и отчество'],
+                ['input-student-group', 'Назовите номер группы'],
+                ['input-student-topic', 'Назовите тему вопроса']
+            ];
+            for (const [fieldId, prompt] of steps) {
+                const text = await voiceRecord(prompt);
+                if (!text) return;
+                const input = document.getElementById(fieldId);
+                if (!input) continue;
+                input.value = formatVoiceText(fieldId, text);
+                onFieldChanged();
+            }
+            document.getElementById('form-error-box').classList.add('hidden');
+        }
+
+        async function startVoiceAssistant() {
+            if (voiceState) return;
+            closeKeyboard();
+
+            const bookingVisible = !document.getElementById('screen-booking').classList.contains('hidden');
+            if (bookingVisible) {
+                if (!selectedSlotId) {
+                    showVoiceNotice(
+                        'Сначала выберите время',
+                        'Вставьте штекер в свободный час на панели слева, затем снова нажмите на телефонную трубку.'
+                    );
+                    return;
+                }
+                await voiceWizard();
+                return;
+            }
+
+            navigateTo('screen-teachers');
+            window.setTimeout(() => {
+                voiceFillField('search-teacher-input', 'Назовите фамилию преподавателя');
+            }, 250);
+        }
+
+        // ==========================================
+        // ОТПРАВКА ТЕЛЕФОНОГРАММЫ И ЭКРАН УСПЕХА
+        // ==========================================
+        function confirmBooking() {
+            closeKeyboard();
+
+            const fio = document.getElementById('input-student-fio').value.trim();
+            const group = document.getElementById('input-student-group').value.trim();
+            const topic = document.getElementById('input-student-topic').value.trim();
+
+            const errorBox = document.getElementById('form-error-box');
+            const errorMsg = document.getElementById('form-error-message');
+
+            if (!selectedSlotId) {
+                errorMsg.textContent = "Вставьте штекер в свободный час консультации слева";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (!fio) {
+                errorMsg.textContent = "Укажите ваше ФИО в бланке телефонограммы";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (!group) {
+                errorMsg.textContent = "Укажите шифр вашей группы (например: ЭВМб-24-1)";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (!topic) {
+                errorMsg.textContent = "Напишите тему вопроса в бланке телефонограммы";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Бронируем слот
+            const currentDay = activeTeacher.schedule[activeDayIndex];
+            const slotObj = currentDay.slots.find(s => s.id === selectedSlotId);
+            if (slotObj) {
+                slotObj.booked = true;
+            }
+
+            // Заполняем талон
+            document.getElementById('summary-teacher').textContent = activeTeacher.name;
+            document.getElementById('summary-room').textContent = `Корпус «В», ауд. ${activeTeacher.room}`;
+            document.getElementById('summary-datetime').textContent = `${currentDay.dayLabel}, ${slotObj ? slotObj.time : ''}`;
+            document.getElementById('summary-student').textContent = fio;
+            document.getElementById('summary-group').textContent = group;
+            document.getElementById('summary-topic').textContent = topic;
+
+            navigateTo('screen-success');
+            startSuccessCountdown();
+        }
+
+        function startSuccessCountdown() {
+            clearInterval(returnTimer);
+            let seconds = 10;
+            const secEl = document.getElementById('auto-return-seconds');
+            secEl.textContent = seconds;
+
+            returnTimer = setInterval(() => {
+                seconds--;
+                secEl.textContent = seconds;
+                if (seconds <= 0) {
+                    clearInterval(returnTimer);
+                    resetTerminal();
+                }
+            }, 1000);
+        }
+
+        function resetTerminal() {
+            closeKeyboard();
+            clearInterval(returnTimer);
+            document.getElementById('input-student-fio').value = '';
+            document.getElementById('input-student-group').value = '';
+            document.getElementById('input-student-topic').value = '';
+            resetFilters();
+            navigateTo('screen-start');
+        }
+    </script>
+</body>
+</html>
