@@ -66,12 +66,6 @@ DISPLAY=:0 ffmpeg -y -loglevel error \
 ls -l /tmp/screen.png
 ```
 
-Забрать на компьютер:
-
-```powershell
-scp student@192.168.0.20:/tmp/screen.png .
-```
-
 ## 3. Звук: устройства и маршрутизация
 
 Список железа:
