@@ -291,12 +291,6 @@ sudo ./scripts/install-vosk.sh --user student
 sudo ./scripts/set-kiosk-url.sh "https://example.com/board"
 ```
 
-Архив с компьютера:
-
-```powershell
-scp "C:\Users\Maksim\Documents\deepseek-harness\default-workspace\repka-pi4-kiosk.tar.gz" student@192.168.0.20:/home/student/
-```
-
 ```bash
 cd /home/student
 tar -xzf repka-pi4-kiosk.tar.gz
