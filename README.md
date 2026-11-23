@@ -45,7 +45,7 @@ ip -br a                  # end0 с нужным адресом
 ### 2. Установить киоск
 
 ```bash
-git clone https://github.com/<owner>/repka-pi4-kiosk.git
+git clone https://github.com/maksim4pathy/repka-pi4-kiosk.git
 cd repka-pi4-kiosk
 
 chmod +x scripts/*.sh kiosk/kiosk.sh kiosk/kiosk-client.sh
