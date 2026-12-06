@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Киоск консультаций{% endblock %}
+{% block page %}kiosk{% endblock %}
+{% block header_sub %}Киоск консультаций{% endblock %}
+{% block header_title %}Запись на консультацию{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/kiosk.css') }}">
+{% endblock %}
+
+{% block header_extra %}
+  <div class="kiosk-clock">
+    <div id="header-clock" class="kiosk-clock__time">--:--</div>
+    <div id="header-date" class="kiosk-clock__date">—</div>
+  </div>
+{% endblock %}
+
+{% block body %}
+  <!-- ===== Экран 1: старт ===== -->
+  <section id="screen-start" class="screen screen--center screen-fade">
+    <div class="start-hero">
+      <span class="start-hero__badge">ИРНИТУ · консультации</span>
+      <h2 class="start-hero__title">Запишитесь на консультацию преподавателя</h2>
+      <p class="start-hero__lead">
+        Выберите преподавателя, свободное время, укажите ФИО, группу и тему вопроса.
+        После записи вы получите талон.
+      </p>
+      <div class="start-hero__actions">
+        <button type="button" class="btn btn--primary" onclick="navigateTo('screen-teachers')">
+          Начать запись
+        </button>
+        <button type="button" class="btn btn--ghost" onclick="startVoiceAssistant()">
+          <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-phone"/></svg>
+          Найти голосом
+        </button>
+      </div>
+    </div>
+
+    <div class="booth">
+      <span class="booth__lamp" aria-hidden="true"></span>
+      <p class="booth__caption">
+        Будка работает без интернета: голосовой ввод обрабатывается на самом устройстве.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== Экран 2: список преподавателей ===== -->
+  <section id="screen-teachers" class="screen hidden screen-fade">
+    <div class="screen-head">
+      <button type="button" class="btn btn--ghost" onclick="navigateTo('screen-start')">
+        <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-arrow-left"/></svg>
+        Назад
+      </button>
+      <div class="search-row">
+        <input id="search-teacher-input" class="input" type="search"
+               placeholder="Фамилия преподавателя…" oninput="renderTeacherCards()">
+        <button type="button" class="btn btn--cyan" onclick="startVoiceAssistant()">
+          <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-mic"/></svg>
+          Голосом
+        </button>
+      </div>
+    </div>
+
+    <div id="teacher-filters" class="filters"></div>
+    <div id="teachers-list" class="teachers-grid"></div>
+    <div id="teachers-empty" class="panel hidden" style="padding:24px;text-align:center;margin-top:16px;">
+      Ничего не найдено. Попробуйте изменить фильтр или поиск.
+    </div>
+  </section>
+
+  <!-- ===== Экран 3: бронь ===== -->
+  <section id="screen-booking" class="screen hidden screen-fade">
+    <div class="screen-head">
+      <button type="button" class="btn btn--ghost" onclick="navigateTo('screen-teachers')">
+        <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-arrow-left"/></svg>
+        К списку
+      </button>
+      <h2 class="screen-head__title">Выбор времени</h2>
+    </div>
+
+    <div class="booking-layout">
+      <aside class="teacher-preview">
+        <div class="teacher-preview__tags">
+          <span id="booking-line" class="tag tag--line">ЛИНИЯ —</span>
+          <span id="booking-inst" class="tag tag--inst">—</span>
+        </div>
+        <h3 id="booking-name" class="teacher-preview__name">—</h3>
+        <p id="booking-room" class="teacher-preview__room">—</p>
+        <p id="booking-role" class="status-line">—</p>
+      </aside>
+
+      <div>
+        <div id="day-tabs" class="day-tabs"></div>
+        <div id="slots-grid" class="slots-grid"></div>
+
+        <form class="booking-form" id="booking-form" onsubmit="confirmBooking(event)">
+          <div class="form-row">
+            <div class="field">
+              <label for="input-student-fio">ФИО</label>
+              <input id="input-student-fio" class="input" type="text"
+                     placeholder="Иванов Иван Иванович" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="input-student-group">Группа</label>
+              <input id="input-student-group" class="input" type="text"
+                     placeholder="ЭВМб-24-1">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="input-student-topic">Тема вопроса</label>
+            <input id="input-student-topic" class="input" type="text"
+                   placeholder="Например: настройка DHCP">
+          </div>
+
+          <div id="connection-status" class="status-line">Ожидание выбора времени…</div>
+
+          <div id="form-error" class="error-box hidden">
+            <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-warning"/></svg>
+            <span id="form-error-message">Ошибка</span>
+          </div>
+
+          <button type="submit" class="btn btn--primary">
+            <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-check"/></svg>
+            Записаться
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Экран 4: талон ===== -->
+  <section id="screen-success" class="screen screen--center hidden screen-fade">
+    <div class="ticket">
+      <h2 class="ticket__title">Вы успешно записаны</h2>
+      <dl>
+        <div class="ticket__row">
+          <dt>Преподаватель</dt>
+          <dd id="summary-teacher">—</dd>
+        </div>
+        <div class="ticket__row">
+          <dt>Аудитория</dt>
+          <dd id="summary-room">—</dd>
+        </div>
+        <div class="ticket__row">
+          <dt>Дата и время</dt>
+          <dd id="summary-datetime">—</dd>
+        </div>
+        <div class="ticket__row">
+          <dt>ФИО</dt>
+          <dd id="summary-student">—</dd>
+        </div>
+        <div class="ticket__row">
+          <dt>Группа</dt>
+          <dd id="summary-group">—</dd>
+        </div>
+        <div class="ticket__row">
+          <dt>Тема</dt>
+          <dd id="summary-topic">—</dd>
+        </div>
+      </dl>
+      <p class="ticket__countdown">
+        Возврат на главный экран через <span id="auto-return-seconds">10</span> сек.
+      </p>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', path='js/kiosk.js') }}"></script>
+{% endblock %}

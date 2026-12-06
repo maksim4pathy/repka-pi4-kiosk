@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>{% block title %}Киоск консультаций{% endblock %} · ИРНИТУ</title>
+
+  <link rel="icon" type="image/png" href="{{ url_for('static', path='img/crest_blue_128.png') }}">
+
+  <link rel="stylesheet" href="{{ url_for('static', path='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/base.css') }}">
+  {% block head %}{% endblock %}
+
+  <script>
+    /* Базовый размер шрифта.
+       Киоск 1024×768 — целевой экран: там 1rem = 16px (нормальный текст).
+       На бóльших экранах плавно увеличиваем, но не больше 22px,
+       чтобы интерфейс не «раздувался». Меньше 16px не опускаем —
+       иначе обычный текст становится нечитаемым вблизи. */
+    (function () {
+      var w = window.innerWidth;
+      var base;
+      if (w <= 1100) {
+        base = 16;
+      } else {
+        /* 1024 -> 16px, 1920 -> 22px, линейно */
+        base = 16 + (w - 1100) / (1920 - 1100) * 6;
+      }
+      base = Math.max(16, Math.min(22, base));
+      document.documentElement.style.fontSize = Math.round(base) + 'px';
+    })();
+  </script>
+</head>
+<body data-page="{% block page %}{% endblock %}">
+
+  <header class="site-header">
+    <a class="site-brand" href="{% block brand_href %}/{% endblock %}" aria-label="{% block brand_aria %}На главную{% endblock %}">
+      <img class="site-brand__logo"
+           src="{{ url_for('static', path='img/' ~ (logo_file|default('crest_blue_128.png'))) }}"
+           alt="ИРНИТУ" width="64" height="64">
+      <span class="site-brand__text">
+        <span class="site-brand__name">ИРНИТУ</span>
+        <span class="site-brand__sub">{% block header_sub %}Киоск консультаций{% endblock %}</span>
+      </span>
+    </a>
+
+    <h1 class="site-header__title">{% block header_title %}{% endblock %}</h1>
+
+    <div class="site-header__extra">{% block header_extra %}{% endblock %}</div>
+  </header>
+
+  <main id="main-viewport">
+    {% block body %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', path='js/config.js') }}"></script>
+  <script src="{{ url_for('static', path='js/mock.js') }}"></script>
+  <script src="{{ url_for('static', path='js/api.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

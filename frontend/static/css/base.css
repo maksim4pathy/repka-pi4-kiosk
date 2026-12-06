@@ -1,0 +1,311 @@
+/* ============================================================
+   base.css — reset, типографика, кнопки, поля, панели.
+   Общее для обеих страниц. Киоск и ЛК переопределяют фон/тему.
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* базовый размер подставляется скриптом масштаба в base.html */
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--c-text);
+  background-color: var(--c-bg);
+  background-image:
+    radial-gradient(circle at 50% 12%, rgba(74, 144, 217, 0.16) 0%, transparent 60%),
+    linear-gradient(180deg, #102a4d 0%, #081429 100%);
+  min-height: 100vh;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ---------- Утилиты ---------- */
+.hidden {
+  display: none !important;
+}
+
+/* Иконки из SVG-спрайта — строго фиксированный квадрат,
+   чтобы не растягивались во flex-контейнерах. */
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* SVG внутри кнопок не должен наследовать высоту кнопки */
+.btn > svg.icon,
+.btn > use {
+  width: 1.25em;
+  height: 1.25em;
+  flex: 0 0 auto;
+}
+
+.font-serif { font-family: var(--font-serif); }
+.font-mono  { font-family: var(--font-mono); }
+
+/* ---------- Шапка сайта (общая) ---------- */
+.site-header {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
+  background: linear-gradient(180deg, rgba(18, 48, 92, 0.98) 0%, rgba(11, 28, 51, 0.98) 100%);
+  border-bottom: 2px solid var(--c-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  text-decoration: none;
+  color: var(--c-text);
+  min-width: 0;
+  flex: none;
+}
+
+.site-brand__logo {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  object-fit: contain;
+}
+
+/* Прозрачный PNG-герб — без blend-режима */
+
+.site-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.site-brand__name {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  color: var(--c-cyan);
+}
+
+.site-brand__sub {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.site-header__title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--c-text);
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.site-header__extra {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex: none;
+}
+
+/* ---------- Панель (тёмная, киоск) ---------- */
+.panel {
+  background: linear-gradient(150deg, var(--c-panel) 0%, var(--c-bg-2) 100%);
+  border: 2px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+/* ---------- Кнопки ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  border: 2px solid transparent;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Основная кнопка */
+.btn--primary {
+  background: linear-gradient(180deg, var(--c-primary-2) 0%, var(--c-primary) 100%);
+  color: #fff;
+  border-color: var(--c-primary-2);
+  box-shadow: var(--glow-primary);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #5aa3e6 0%, var(--c-primary) 100%);
+}
+
+/* Второстепенная (контурная) */
+.btn--ghost {
+  background: rgba(31, 95, 168, 0.12);
+  color: var(--c-text);
+  border-color: var(--c-line);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  border-color: var(--c-primary-2);
+  background: rgba(31, 95, 168, 0.24);
+}
+
+/* Голубой акцент */
+.btn--cyan {
+  background: linear-gradient(180deg, #63d6f3 0%, var(--c-cyan) 100%);
+  color: #06243a;
+  border-color: #8ee6fb;
+}
+
+/* ---------- Поля ввода ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.field label {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--c-line);
+  background: rgba(6, 20, 40, 0.65);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input::placeholder {
+  color: rgba(157, 184, 212, 0.6);
+}
+
+.input:focus {
+  border-color: var(--c-cyan);
+  box-shadow: 0 0 0 3px rgba(73, 199, 232, 0.25);
+}
+
+/* ---------- Сообщение об ошибке ---------- */
+.error-box {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 2px solid rgba(217, 83, 79, 0.6);
+  background: rgba(217, 83, 79, 0.12);
+  color: #ffb4b1;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- Плавное появление экрана ---------- */
+@keyframes screen-fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.screen-fade {
+  animation: screen-fade 0.22s ease-out;
+}
+
+/* ---------- Уважение к reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

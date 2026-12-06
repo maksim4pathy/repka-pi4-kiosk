@@ -1,0 +1,279 @@
+/* ============================================================
+   teachers.css — стили кабинета преподавателя (светлая тема).
+   Та же синяя палитра ИРНИТУ, но в обычном, читаемом оформлении.
+   ============================================================ */
+
+body[data-page="teachers"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--c-light-text);
+  background: var(--c-light-bg);
+  background-image: none;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+/* ---------- Шапка ЛК ---------- */
+body[data-page="teachers"] .site-header {
+  background: #ffffff;
+  border-bottom: 3px solid var(--c-primary);
+  box-shadow: 0 2px 12px rgba(18, 35, 58, 0.08);
+}
+
+body[data-page="teachers"] .site-brand {
+  color: var(--c-light-text);
+}
+
+body[data-page="teachers"] .site-brand__name {
+  color: var(--c-primary);
+}
+
+body[data-page="teachers"] .site-brand__sub {
+  color: var(--c-light-muted);
+}
+
+body[data-page="teachers"] .site-header__title {
+  color: var(--c-light-text);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.site-user {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.site-user__name {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+/* Блок пользователя скрыт атрибутом hidden до входа (см. teachers.js) */
+body[data-page="teachers"] .site-user[hidden] {
+  display: none;
+}
+
+/* ---------- Содержимое ---------- */
+#main-viewport {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+/* ---------- Карточки-панели ---------- */
+.lk-card {
+  background: var(--c-light-panel);
+  border: 1px solid var(--c-light-line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 2px 10px rgba(18, 35, 58, 0.06);
+  padding: var(--sp-5);
+}
+
+.lk-card__title {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--c-primary);
+  margin-bottom: var(--sp-4);
+}
+
+.lk-card__hint {
+  font-size: 0.95rem;
+  color: var(--c-light-muted);
+  margin-bottom: var(--sp-4);
+}
+
+/* ---------- Вход ---------- */
+.login-card {
+  max-width: 420px;
+  width: 100%;
+  margin: var(--sp-6) auto;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.login-form .field label {
+  color: var(--c-light-muted);
+}
+
+.login-form .input {
+  background: #f8fbff;
+  border-color: var(--c-light-line);
+  color: var(--c-light-text);
+}
+
+.login-form .input:focus {
+  border-color: var(--c-primary-2);
+  box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.22);
+}
+
+.login-form .btn--primary {
+  margin-top: var(--sp-2);
+  box-shadow: none;
+}
+
+/* ---------- Форма создания консультации ---------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sp-3);
+  align-items: end;
+}
+
+.form-grid .field label {
+  color: var(--c-light-muted);
+}
+
+.form-grid .input {
+  background: #f8fbff;
+  border-color: var(--c-light-line);
+  color: var(--c-light-text);
+}
+
+.form-grid .input:focus {
+  border-color: var(--c-primary-2);
+  box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.22);
+}
+
+.form-grid .btn {
+  align-self: end;
+}
+
+/* ---------- Список консультаций ---------- */
+.consultation {
+  border: 1px solid var(--c-light-line);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.consultation:last-child {
+  margin-bottom: 0;
+}
+
+.consultation__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  cursor: pointer;
+  list-style: none;
+  background: #f8fbff;
+}
+
+.consultation__summary::-webkit-details-marker {
+  display: none;
+}
+
+.consultation__summary:hover {
+  background: #eef5fd;
+}
+
+.consultation__when {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--c-light-text);
+}
+
+.consultation__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+  color: var(--c-light-muted);
+}
+
+.consultation__counter {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(31, 95, 168, 0.1);
+  color: var(--c-primary);
+}
+
+.consultation__counter.is-full {
+  background: rgba(217, 83, 79, 0.12);
+  color: var(--c-busy);
+}
+
+.consultation__body {
+  padding: var(--sp-4);
+  border-top: 1px solid var(--c-light-line);
+}
+
+.consultation__empty {
+  color: var(--c-light-muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Таблица записавшихся ---------- */
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.students-table caption {
+  text-align: left;
+  font-weight: 700;
+  color: var(--c-light-muted);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-bottom: var(--sp-2);
+}
+
+.students-table th {
+  text-align: left;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c-light-muted);
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--c-light-line);
+}
+
+.students-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--c-light-line);
+  color: var(--c-light-text);
+}
+
+.students-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- Сообщения ---------- */
+.lk-alert {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.lk-alert--error {
+  background: rgba(217, 83, 79, 0.1);
+  border: 1px solid rgba(217, 83, 79, 0.4);
+  color: #a8322f;
+}
+
+.lk-alert--ok {
+  background: rgba(47, 181, 160, 0.12);
+  border: 1px solid rgba(47, 181, 160, 0.4);
+  color: #1c7f70;
+}
