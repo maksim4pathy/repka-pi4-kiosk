@@ -2,7 +2,7 @@
 # Checks Python, creates .venv, installs requirements.
 # Launch via setup.cmd (bypasses ExecutionPolicy without changing the system).
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $root
 
 Write-Host '== Python ==' -ForegroundColor Cyan
@@ -39,4 +39,4 @@ Write-Host '== Dependencies ==' -ForegroundColor Cyan
 & $py -m pip install --upgrade pip
 & $py -m pip install -r requirements.txt
 
-Write-Host 'Done. Start with: scripts\run.cmd' -ForegroundColor Green
+Write-Host 'Done. Start with: scripts\windows\run.cmd' -ForegroundColor Green

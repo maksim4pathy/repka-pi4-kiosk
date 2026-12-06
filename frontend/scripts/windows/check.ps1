@@ -1,6 +1,8 @@
 ﻿# check.ps1 - verify the server answers and assets are served.
 # Launch via check.cmd (bypasses ExecutionPolicy without changing the system).
 param([int]$Port = 8000)
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+Set-Location $root
 $ErrorActionPreference = 'SilentlyContinue'
 $base = "http://127.0.0.1:$Port"
 $urls = @('/', '/teachers', '/static/css/tokens.css', '/static/css/base.css',

@@ -5,12 +5,12 @@ param(
     [switch]$NoBrowser
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $root
 
 $py = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) {
-    Write-Host 'No .venv. Run scripts\setup.cmd first.' -ForegroundColor Red
+    Write-Host 'No .venv. Run scripts\windows\setup.cmd first.' -ForegroundColor Red
     exit 1
 }
 
