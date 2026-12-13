@@ -15,7 +15,7 @@
 | Ядро | 6.6.44-repka4 (вендорное) |
 | Корень | `/dev/mmcblk2p2`, ext4, UUID `<ROOT_UUID>` |
 | Ethernet | `end0`, 100 Мбит/полный дуплекс, MAC `<MAC>` |
-| Wi-Fi | `wlan0`, 192.168.1.18 |
+| Wi-Fi | `wlan0`, <ПОДКЛЮЧЕНИЕ> |
 | Графика | GPU panfrost, X/GNOME выключены |
 | Сервисы | SSH и веб-сервер (httpd) включены, остальное выключено |
 | Киоск | Xorg + Chromium, запуск вручную (`systemctl start kiosk`) |
@@ -35,7 +35,7 @@
 
 - появился `end0` (dwmac-sun8i + AC200 EPHY), линк 100 Мбит/полный дуплекс;
 - появился `/dev/mmcblk2` — eMMC 28.9 ГиБ;
-- появились thermal-зоны (CPU ~46 °C, GPU ~45 °C);
+- появились thermal-зоны (CPU ~46 °C);
 - заработали HDMI, Bluetooth, I2C 4/5/6, звук (HDMI + AC200).
 
 > 100 Мбит, а не гигабит — это норма для данной платы: PHY подключён по RMII.

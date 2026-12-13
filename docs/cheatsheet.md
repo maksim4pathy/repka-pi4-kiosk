@@ -5,12 +5,12 @@
 | Параметр | Значение |
 |---|---|
 | Система | ALT Workstation 11.2, ядро `6.6.44-repka4` |
-| Экран | HDMI-1, `1920x1080` |
+| Экран | HDMI-1, `1024x768` |
 | Киоск | `kiosk.service` — active, **disabled** (автозапуск выключен) |
 | Vosk | `vosk-listener.service` - active, enabled |
 | Модель | `/usr/share/vosk-api/models/vosk-model-small-ru` |
 | Микрофон | USB fifine, `plughw:CARD=Microphone,DEV=0` |
-| Сеть | `end0` 192.168.0.20/24, `wlan0` 192.168.0.18/24 |
+| Сеть | `end0` 172.27.24.195/24, `wlan0` ____ |
 | Маршрут по умолчанию | через `end0`, metric 100; Wi-Fi — backup, metric 600 |
 
 ## 1. Киоск
@@ -78,8 +78,8 @@ arecord -L     # ALSA-имена
 
 На этой плате:
 
-- card 0 - встроенный `ac200audio` (не умеет 16 кГц/моно для Vosk);
-- card 2 - USB `fifine Microphone` (запись). -текущая конфигурация
+- card 0 - встроенный `_____`;
+- card 2 - USB `____` (запись). 
 
 PipeWire/WirePlumber:
 
@@ -157,9 +157,9 @@ nmcli -t -f NAME,DEVICE,TYPE connection show --active
 Переключить приоритет на Wi-Fi (имена подставьте свои):
 
 ```bash
-sudo nmcli connection modify "RT-5GPON-4F39" ipv4.route-metric 50
+sudo nmcli connection modify "ВАША_СЕТЬ" ipv4.route-metric 50
 sudo nmcli connection modify "Проводное подключение 1" ipv4.route-metric 200
-sudo nmcli connection up "RT-5GPON-4F39"
+sudo nmcli connection up "ВАША_СЕТЬ"
 sudo nmcli connection up "Проводное подключение 1"
 ip route get 8.8.8.8
 ```
@@ -167,14 +167,14 @@ ip route get 8.8.8.8
 Запретить Wi-Fi быть default-маршрутом:
 
 ```bash
-sudo nmcli connection modify "RT-5GPON-4F39" ipv4.never-default yes
-sudo nmcli connection up "RT-5GPON-4F39"
+sudo nmcli connection modify "ВАША_СЕТЬ" ipv4.never-default yes
+sudo nmcli connection up "ВАША_СЕТЬ"
 ```
 
 Вернуть:
 
 ```bash
-sudo nmcli connection modify "RT-5GPON-4F39" ipv4.never-default no
+sudo nmcli connection modify "ВАША_СЕТЬ" ipv4.never-default no
 ```
 
 Временный маршрут до перезагрузки:

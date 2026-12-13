@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Локальные планы недели (не загружаем в репозиторий)
+docs/week1-plan.md
+
+# Среда и мусор
+.env
+.DS_Store
+Thumbs.db

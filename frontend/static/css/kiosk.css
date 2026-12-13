@@ -1,0 +1,591 @@
+/* ============================================================
+   kiosk.css — стили страницы студента («будка»).
+   Ретро-структура (панели, лампы, гнёзда) в синей палитре ИРНИТУ.
+   ============================================================ */
+
+/* ---------- Шапка киоска ---------- */
+/* Базовая шапка теперь в base.css; здесь только акценты киоска. */
+
+/* Часы киоска */
+.kiosk-clock {
+  text-align: right;
+  line-height: 1.1;
+}
+
+.kiosk-clock__time {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--c-cyan);
+  letter-spacing: 0.05em;
+}
+
+.kiosk-clock__date {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--c-muted);
+}
+
+/* ---------- Раскладка страницы ---------- */
+body[data-page="kiosk"] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+#main-viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  overflow-y: auto;
+}
+
+.screen {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  align-self: center;
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+}
+
+.screen--center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--sp-5);
+}
+
+/* ---------- Стартовый экран ---------- */
+.start-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: 720px;
+}
+
+.start-hero__badge {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c-cyan);
+  padding: 6px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: rgba(73, 199, 232, 0.08);
+}
+
+.start-hero__title {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--c-text);
+}
+
+.start-hero__lead {
+  font-size: 1.1rem;
+  color: var(--c-muted);
+  max-width: 34em;
+}
+
+.start-hero__actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--sp-3);
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: var(--sp-2);
+}
+
+/* Кнопки старта: крупные тач-цели под палец на 1024×768.
+   Размеры в px (не rem), чтобы не зависеть от масштаба шрифта. */
+.start-hero__actions {
+  gap: 20px;
+}
+
+.start-hero__actions .btn {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 64px;
+  align-self: center;
+  white-space: nowrap;
+  font-size: 20px;
+  line-height: 1.2;
+  padding: 18px 36px;
+  border-radius: var(--r-lg);
+}
+
+.start-hero__actions .btn .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* «Будка» — декоративная панель */
+.booth {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border-radius: var(--r-xl);
+  background: linear-gradient(160deg, var(--c-panel) 0%, var(--c-bg-2) 100%);
+  border: 2px solid var(--c-line);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+/* Тонкие полоски «будки» убраны: repeating-linear-gradient
+   на большой площади заставлял перерисовывать фон при каждом
+   репейнте. Визуально погоды не делали, а краску на киоске
+   сохраняют. */
+
+.booth__lamp {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c-cyan);
+  /* Статичное свечение вместо бесконечной анимации:
+     на слабом киоске не грузит CPU перерисовками 24/7. */
+  box-shadow: 0 0 10px rgba(73, 199, 232, 0.4);
+  display: inline-block;
+}
+
+.booth__caption {
+  margin-top: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  color: var(--c-muted);
+}
+
+/* ---------- Список преподавателей ---------- */
+.screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+
+.screen-head__title {
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: var(--c-text);
+}
+
+.search-row {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  width: 100%;
+  max-width: 520px;
+}
+
+.search-row .input {
+  flex: 1;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.chip {
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--c-line);
+  background: rgba(31, 95, 168, 0.1);
+  color: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chip:hover {
+  border-color: var(--c-primary-2);
+  color: var(--c-text);
+}
+
+.chip.is-active {
+  background: linear-gradient(180deg, var(--c-primary-2), var(--c-primary));
+  border-color: var(--c-primary-2);
+  color: #fff;
+}
+
+.teachers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--sp-4);
+}
+
+.teacher-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--c-line);
+  background: linear-gradient(150deg, var(--c-panel) 0%, var(--c-bg-2) 100%);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  text-align: left;
+  color: var(--c-text);
+}
+
+.teacher-card:hover {
+  border-color: var(--c-cyan);
+  box-shadow: 0 0 0 1px var(--c-cyan), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.teacher-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.teacher-card__initials {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(73, 199, 232, 0.14);
+  border: 2px solid var(--c-line);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--c-cyan);
+}
+
+.teacher-card__name {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.teacher-card__meta {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  margin-top: 2px;
+}
+
+.teacher-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--c-muted);
+}
+
+.teacher-card__free {
+  color: var(--c-ok);
+  font-weight: 700;
+}
+
+.teacher-card__free.is-none {
+  color: var(--c-busy);
+}
+
+/* ---------- Бронь ---------- */
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .booking-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.teacher-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 2px solid var(--c-line);
+  background: linear-gradient(150deg, var(--c-panel) 0%, var(--c-bg-2) 100%);
+}
+
+.teacher-preview__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.tag--line {
+  background: rgba(73, 199, 232, 0.16);
+  color: var(--c-cyan);
+  border: 1px solid rgba(73, 199, 232, 0.4);
+}
+
+.tag--inst {
+  color: var(--c-muted);
+  border: 1px solid var(--c-line);
+}
+
+.teacher-preview__name {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--c-text);
+}
+
+.teacher-preview__room {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--c-cyan);
+}
+
+.day-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.day-tab {
+  min-height: 52px;
+  padding: 12px 22px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line);
+  background: rgba(31, 95, 168, 0.1);
+  color: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.day-tab.is-active {
+  background: linear-gradient(180deg, var(--c-primary-2), var(--c-primary));
+  border-color: var(--c-primary-2);
+  color: #fff;
+}
+
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: var(--sp-5);
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line);
+  background: rgba(6, 20, 40, 0.6);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.slot__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slot__status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.slot__time {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+
+.slot__lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c-line);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.slot.is-free:hover {
+  border-color: var(--c-cyan);
+}
+
+.slot.is-selected {
+  border-color: var(--c-cyan);
+  box-shadow: 0 0 0 1px var(--c-cyan), var(--glow-cyan);
+}
+
+.slot.is-selected .slot__lamp {
+  background: var(--c-cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+.slot.is-selected .slot__status {
+  color: var(--c-cyan);
+  font-weight: 700;
+}
+
+.slot.is-booked {
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-color: rgba(217, 83, 79, 0.35);
+}
+
+.slot.is-booked .slot__lamp {
+  background: var(--c-busy);
+}
+
+.slot.is-booked .slot__time {
+  text-decoration: line-through;
+  color: var(--c-busy);
+}
+
+.slot.is-booked .slot__status {
+  color: var(--c-busy);
+}
+
+/* Форма брони */
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 2px solid var(--c-line);
+  background: linear-gradient(150deg, rgba(18, 48, 92, 0.7) 0%, rgba(11, 28, 51, 0.9) 100%);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.status-line {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--c-muted);
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: rgba(6, 20, 40, 0.7);
+  border: 1px solid var(--c-line);
+}
+
+.status-line.is-ok {
+  color: var(--c-ok);
+  border-color: rgba(47, 181, 160, 0.4);
+}
+
+/* ---------- Экран успеха (талон) ---------- */
+.ticket {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--sp-5);
+  border-radius: var(--r-xl);
+  background: #ffffff;
+  color: #12233a;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.ticket__title {
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  color: var(--c-primary);
+  text-align: center;
+  margin-bottom: var(--sp-3);
+}
+
+.ticket__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--c-light-line);
+  font-size: 0.92rem;
+}
+
+.ticket__row:last-of-type {
+  border-bottom: 0;
+}
+
+.ticket__row dt {
+  color: var(--c-light-muted);
+  font-weight: 600;
+  flex: none;
+}
+
+.ticket__row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.ticket__countdown {
+  margin-top: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--c-light-muted);
+  text-align: center;
+}
+
+/* ---------- Адаптив шапки ---------- */
+@media (max-width: 720px) {
+  .site-header {
+    padding: var(--sp-3);
+  }
+  .site-header__title {
+    display: none;
+  }
+  .site-brand__name {
+    font-size: 1.2rem;
+  }
+  .start-hero__title {
+    font-size: 2.1rem;
+  }
+}

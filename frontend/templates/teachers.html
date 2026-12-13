@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Кабинет преподавателя{% endblock %}
+{% block page %}teachers{% endblock %}
+{% block brand_href %}/teachers{% endblock %}
+{% block brand_aria %}Кабинет преподавателя — обновить{% endblock %}
+{% block header_sub %}Личный кабинет преподавателя{% endblock %}
+{% set logo_file = 'crest_blue_128.png' %}
+{% block header_title %}Кабинет преподавателя{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/teachers.css') }}">
+{% endblock %}
+
+{% block header_extra %}
+  <div id="site-user" class="site-user is-guest" hidden>
+    <span id="header-user-name" class="site-user__name"></span>
+    <button id="logout-btn" type="button" class="btn btn--ghost hidden" onclick="logout()">
+      <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-logout"/></svg>
+      Выйти
+    </button>
+  </div>
+{% endblock %}
+
+{% block body %}
+  <!-- ===== Вход (заглушка) ===== -->
+  <section id="login-section" class="lk-card login-card">
+    <h2 class="lk-card__title">Вход</h2>
+    <form id="login-form" class="login-form" onsubmit="handleLogin(event)">
+      <div class="field">
+        <label for="login-username">Логин</label>
+        <input id="login-username" class="input" type="text"
+               autocomplete="username" placeholder="Логин">
+      </div>
+      <div class="field">
+        <label for="login-password">Пароль</label>
+        <input id="login-password" class="input" type="password"
+               autocomplete="current-password" placeholder="Пароль">
+      </div>
+      <div id="login-error" class="lk-alert lk-alert--error hidden">
+        Неверный логин или пароль.
+      </div>
+      <button type="submit" class="btn btn--primary">Войти</button>
+    </form>
+  </section>
+
+  <!-- ===== Кабинет ===== -->
+  <div id="cabinet" class="hidden" style="display:flex;flex-direction:column;gap:24px;">
+
+    <!-- Создание консультации -->
+    <section class="lk-card">
+      <h2 class="lk-card__title">Создать консультацию</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="consultation-date">Дата</label>
+          <input id="consultation-date" class="input" type="date">
+        </div>
+        <div class="field">
+          <label for="consultation-time">Время</label>
+          <input id="consultation-time" class="input" type="time">
+        </div>
+        <div class="field">
+          <label for="consultation-room">Аудитория</label>
+          <input id="consultation-room" class="input" type="text" placeholder="Например, В-305">
+        </div>
+        <div class="field">
+          <label for="consultation-capacity">Количество мест</label>
+          <input id="consultation-capacity" class="input" type="number" min="1" step="1" value="5">
+        </div>
+        <button type="button" class="btn btn--primary" onclick="handleCreateConsultation()">
+          <svg class="icon" aria-hidden="true"><use href="/static/img/sprite.svg#i-plus"/></svg>
+          Открыть время
+        </button>
+      </div>
+      <div id="create-alert" class="lk-alert lk-alert--ok hidden" style="margin-top:16px;">
+        Время открыто.
+      </div>
+    </section>
+
+    <!-- Мои консультации -->
+    <section class="lk-card">
+      <h2 class="lk-card__title">Мои консультации</h2>
+      <div id="consultations-list"></div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', path='js/teachers.js') }}"></script>
+{% endblock %}
